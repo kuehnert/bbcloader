@@ -19,6 +19,9 @@ const progress = {
   ytdlpLine: (line) => {
     if (!state) return;
     const [, formatId, vcodec, downloaded, total, estimate, speed, eta, fragIndex, fragCount, acodec] = line.trim().split('|');
+    // Subtitles, thumbnails etc. have no codecs: they are tiny and would show 100 % at once
+    const missing = (v) => !v || v === 'NA' || v === 'None';
+    if (missing(vcodec) && missing(acodec)) return;
     const d = num(downloaded) || 0;
     let t = num(total) || num(estimate);
     // HLS without size information: estimate from the fragments
@@ -38,8 +41,10 @@ const progress = {
       state.totalBytes = Math.round(state.totalBytes * 1.03);
     }
     const percent = state.totalBytes ? Math.min(100, (state.downloadedBytes / state.totalBytes) * 100) : null;
-    // estimates change while downloading: never go backwards
-    state.percent = percent == null ? null : Math.max(state.percent || 0, percent);
+    // estimates change while a stream downloads: don't go backwards within the same stream
+    const sameStream = state.lastFormat === formatId;
+    state.lastFormat = formatId;
+    state.percent = percent == null ? null : sameStream ? Math.max(state.percent || 0, percent) : percent;
     state.speed = num(speed);
     state.eta = num(eta);
     state.updatedAt = Date.now();

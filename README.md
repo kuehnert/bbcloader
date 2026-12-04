@@ -152,7 +152,10 @@ Mit `PLEX_URL` und `PLEX_TOKEN` gleicht der BBC-Loader mit deiner Plex-Bibliothe
   „In Plex ✔ übersprungen“ und werden nicht geladen.
 * „Available Programmes“ markiert Sendungen, die es in Plex schon gibt.
 * Unabhängig von Plex wird nie eine Datei überschrieben: existiert der Name schon, heißt die neue
-  Datei `… (BBC).mp4`.
+  Datei `… (BBC).mkv`.
+* Videos werden als MKV gespeichert (`VIDEO_FORMAT=mkv`): die BBC-Streams haben Eigenheiten bei
+  Zeitstempeln und AAC, an denen MP4 scheitert bzw. einen zusätzlichen Reparaturdurchlauf braucht.
+  Weitere yt-dlp-Optionen lassen sich über `YTDLP_ARGS` mitgeben.
 
 Plex-Token finden: in Plex Web bei einem beliebigen Film „⋯ → Medieninfo → XML anzeigen“, in der
 Adresse steht `X-Plex-Token=…`. Da der BBC-Loader hinter dem VPN hängt, muss das Heimnetz in

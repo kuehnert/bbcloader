@@ -45,10 +45,12 @@ const moveVideo = async (sourceDir, destination, filename, ext, targetName = fil
   console.log('Moved file', fromFile, '->', toFile);
 };
 
-// "Name" -> "Name (BBC)" -> "Name (BBC 2)" ... until no video with that name exists
+// "Name" -> "Name (BBC)" -> "Name (BBC 2)" ... until no video with that name exists (in any format)
+const VIDEO_EXTS = ['mkv', 'mp4', 'webm', 'm4v', 'avi'];
+const exists = (destination, name) => VIDEO_EXTS.some((ext) => fs.existsSync(path.join(destination, `${name}.${ext}`)));
 const uniqueName = (destination, filename) => {
   let name = filename;
-  for (let i = 1; fs.existsSync(path.join(destination, `${name}.mp4`)); i += 1) {
+  for (let i = 1; exists(destination, name); i += 1) {
     name = `${filename} (BBC${i > 1 ? ` ${i}` : ''})`;
   }
   return name;

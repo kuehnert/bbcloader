@@ -5,7 +5,8 @@
 const fs = require('fs');
 
 const args = process.argv.slice(2);
-const output = args[args.indexOf('--output') + 1].replace('%(ext)s', 'mp4');
+const format = args.includes('--merge-output-format') ? args[args.indexOf('--merge-output-format') + 1] : 'mp4';
+const output = args[args.indexOf('--output') + 1].replace('%(ext)s', format);
 const url = args[args.length - 1];
 const seconds = Number(process.env.YOUTUBE_DEV_DELAY) || 1;
 const size = Number(process.env.FAKE_SIZE) || 50e6;
