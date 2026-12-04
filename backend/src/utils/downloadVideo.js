@@ -65,9 +65,15 @@ const runYtDlp = (args) => new Promise((resolve, reject) => {
 });
 
 // Downloads a video into DOWNLOAD_DIR, converts subtitles and moves everything onto the share.
+// Container of the finished video. MKV by default: BBC streams have timestamp/AAC quirks that
+// MP4 needs an extra fix-up pass for (a full temporary copy); MKV takes them as they are.
+const videoFormat = () => (process.env.VIDEO_FORMAT || 'mkv').toLowerCase().replace(/^\./, '');
+const VIDEO_EXTS = ['mkv', 'mp4', 'webm', 'm4v'];
+
 const downloadVideo = async (video) => {
   const { DOWNLOAD_DIR, DESTINATION_MOVIES, DESTINATION_TV } = process.env;
   const extraArgs = (process.env.YTDLP_ARGS || '').split(' ').filter(Boolean);
+  const format = videoFormat();
 
   await runYtDlp([
     '--newline',
@@ -76,7 +82,9 @@ const downloadVideo = async (video) => {
     '--sub-langs', 'en',
     '--write-subs',
     '--sub-format', 'ttml/best',
-    '--merge-output-format', 'mp4',
+    '--merge-output-format', format,
+    '--remux-video', format,
+    '--embed-metadata',
     '--output', path.join(DOWNLOAD_DIR, `${video.filename}.%(ext)s`),
     ...extraArgs,
     video.url,
@@ -89,13 +97,16 @@ const downloadVideo = async (video) => {
     console.log(`'${video.filename}' already exists on the share, saving as '${targetName}'`);
   }
 
-  const videoFile = path.join(DOWNLOAD_DIR, `${video.filename}.mp4`);
+  // normally the requested format, but take whatever video file yt-dlp produced
+  const ext = [format, ...VIDEO_EXTS].find((e) => fs.existsSync(path.join(DOWNLOAD_DIR, `${video.filename}.${e}`)));
+  if (!ext) throw new Error(`yt-dlp hat keine Videodatei ${video.filename}.${format} erzeugt`);
+  const videoFile = path.join(DOWNLOAD_DIR, `${video.filename}.${ext}`);
   const { size: fileSize } = await fs.stat(videoFile);
   progress.phase('move', { downloadedBytes: 0, totalBytes: fileSize });
 
   console.log(`Moving video (${(fileSize / 1e6).toFixed(0)} MB)...`);
   const startedAt = Date.now();
-  await moveVideo(DOWNLOAD_DIR, finalDestination, video.filename, 'mp4', targetName, (copied, total) => progress.copy(copied, total, startedAt));
+  await moveVideo(DOWNLOAD_DIR, finalDestination, video.filename, ext, targetName, (copied, total) => progress.copy(copied, total, startedAt));
 
   // Convert TTML subtitles to ASS, then move all subtitle files
   const subFile = path.join(DOWNLOAD_DIR, `${video.filename}.en.ttml`);
@@ -116,7 +127,7 @@ const downloadVideo = async (video) => {
   }
 
   console.log(`DOWNLOADED ${video.url} -> ${path.join(finalDestination, targetName)}`);
-  return { fileSize, path: path.join(finalDestination, `${targetName}.mp4`) };
+  return { fileSize, path: path.join(finalDestination, `${targetName}.${ext}`) };
 };
 
 module.exports = downloadVideo;
