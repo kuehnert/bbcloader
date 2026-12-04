@@ -19,10 +19,17 @@ Netzwerk (`network_mode: service:vpn`): sein gesamter Internetverkehr geht durch
 des Nipogi nicht. Fällt das VPN aus, blockiert gluetun jeden Verkehr (Kill-Switch).
 Das NAS wird vom Docker-Host eingebunden und läuft deshalb nicht über das VPN.
 
-In der `.env` den Anbieter eintragen (`VPN_SERVICE_PROVIDER`, `VPN_TYPE` und die Zugangsdaten).
-Welche Werte dein Anbieter braucht, steht im gluetun-Wiki unter „Providers“. Bei den meisten
-Anbietern (z. B. NordVPN, Surfshark) sind die OpenVPN-Zugangsdaten **nicht** dein normales Login,
-sondern eigene „Service Credentials“ aus dem Kundenbereich.
+Voreingestellt ist **Proton VPN mit WireGuard** (UK-Server brauchen einen bezahlten Tarif, z. B. Plus):
+
+1. Auf <https://account.protonvpn.com> anmelden → **Downloads** → **WireGuard configuration**.
+2. Einen Namen vergeben (z. B. `bbcloader`), Plattform **GNU/Linux** bzw. **Router**,
+   NAT-PMP aus lassen, ein beliebiges UK-Land/Server wählen → **Create**.
+3. Aus der angezeigten Konfiguration nur den Wert hinter `PrivateKey = ` kopieren und in der
+   `.env` als `WIREGUARD_PRIVATE_KEY=` eintragen. Der Schlüssel gilt für alle Proton-Server,
+   gluetun wählt selbst einen britischen Streaming-Server (`VPN_STREAM_ONLY=on`).
+
+Andere Anbieter: `VPN_SERVICE_PROVIDER`, `VPN_TYPE` und Zugangsdaten laut gluetun-Wiki
+(„Providers“) eintragen.
 
 Mit `REQUIRE_COUNTRY=GB` startet der BBC-Loader Downloads nur, wenn die öffentliche IP wirklich in
 Großbritannien liegt. Die Status-Kachel „VPN / Public IP“ zeigt Land und IP an.

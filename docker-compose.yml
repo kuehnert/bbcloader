@@ -24,6 +24,8 @@ services:
       - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES:-}
       - SERVER_COUNTRIES=${VPN_SERVER_COUNTRIES:-United Kingdom}
       - SERVER_CITIES=${VPN_SERVER_CITIES:-}
+      # Proton VPN: only use servers that support streaming (iPlayer)
+      - STREAM_ONLY=${VPN_STREAM_ONLY:-off}
 
   bbcloader:
     build: .
