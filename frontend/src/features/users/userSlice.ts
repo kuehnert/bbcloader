@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
-import { decode } from 'jsonwebtoken';
+import { jwtDecode } from 'jwt-decode';
 import { AppThunk } from '../../store';
 import authHeader from '../../utils/authHeader';
 import bbcApi from '../../api/bbcApi'
@@ -39,7 +39,7 @@ try {
   const token = localStorage.getItem('token');
 
   if (token) {
-    let decoded: any = decode(token);
+    const decoded: any = jwtDecode(token);
 
     if (Date.now() >= decoded.exp * 1000) {
       console.log('token expired');
@@ -114,7 +114,7 @@ export const {
 
 export default userSlice.reducer;
 
-export const login = (values: LoginValues): AppThunk => async dispatch => {
+export const login = (values: LoginValues): AppThunk<Promise<boolean>> => async dispatch => {
   dispatch(submitting());
   let user, token;
   try {
@@ -126,16 +126,17 @@ export const login = (values: LoginValues): AppThunk => async dispatch => {
     localStorage.setItem('token', token);
   } catch ({ response }) {
     dispatch(requestFailed({ resourceType: 'users', resources: [], ...response }));
+    return false;
     // dispatch(
     //   setAlert({
     //     type: 'error',
     //     message: 'Beim Anmelden gab es einen Fehler. Bitte probieren Sie es später noch einmal.',
     //   }),
     // );
-    return;
   }
 
   dispatch(loginSuccess(user));
+  return true;
   // dispatch(setAlert({ type: 'success', message: 'Sie haben sich erfolgreich angemeldet.' }));
 };
 

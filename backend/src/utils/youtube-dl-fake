@@ -1,32 +1,12 @@
 #!/usr/bin/env node
-const yargs = require("yargs");
-const fs = require("fs");
+// Fake yt-dlp for local development: set YTDLP_BIN to this file.
+// Writes a small text file instead of downloading a video.
+const fs = require('fs');
 
-// --quiet --sub-lang "en" --write-sub --output filename.mp4 url
-const argv = yargs
-  .command("youtube-dl-fake", "fakes youtube-dl :D")
-  .option("quiet", {
-    description: "Keeps shtum",
-    type: "boolean",
-  })
-  .option("sub-lang", {
-    description: "select subtitle language",
-    type: "string",
-  })
-  .option("write-sub", {
-    description: "write subtitles into file",
-    type: "boolean",
-  })
-  .option("output", {
-    description: "ouput video file",
-    type: "string",
-  }).argv;
+const args = process.argv.slice(2);
+const output = args[args.indexOf('--output') + 1].replace('%(ext)s', 'mp4');
+const url = args[args.length - 1];
 
-console.log("youtube-dl-fake started");
-// console.log("argv", argv);
-const content = `URL: ${argv._[0]}\nFILENAME: ${argv.output}\n`;
-fs.writeFileSync(argv.output, content);
-
-setTimeout(() => {
-  console.log("youtube-dl-fake finiss!");
-}, 1000 * process.env.YOUTUBE_DEV_DELAY); // x seconds
+console.log('yt-dlp-fake started');
+fs.writeFileSync(output, `URL: ${url}\nFILENAME: ${output}\n`);
+setTimeout(() => console.log('yt-dlp-fake finished'), 1000 * (Number(process.env.YOUTUBE_DEV_DELAY) || 1));

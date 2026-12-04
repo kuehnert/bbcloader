@@ -5,17 +5,19 @@ import { Button } from 'primereact/button';
 import { Card } from 'primereact/card';
 import { InputText } from 'primereact/inputtext';
 import React from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { RootState } from 'store';
+import { useDispatch } from 'react-redux';
 import { login, LoginValues } from './userSlice';
 
 const LoginPage: React.FC = () => {
-  const { error } = useSelector((state: RootState) => state.users);
-  const dispatch = useDispatch();
+  const [failed, setFailed] = React.useState(false);
+  const dispatch = useDispatch<any>();
 
   const handleSubmit = async (values: LoginValues) => {
-    dispatch(login(values));
-    history.push('/');
+    const success = await dispatch(login(values));
+    setFailed(!success);
+    if (success) {
+      history.push('/');
+    }
   };
 
   return (
@@ -23,7 +25,7 @@ const LoginPage: React.FC = () => {
       <div className='p-col'></div>
       <div className='p-col'>
         <Card title='Login'>
-          {error && <p>{error}</p>}
+          {failed && <p>Login fehlgeschlagen.</p>}
           <Formik
             onSubmit={handleSubmit}
             initialValues={{ email: '', password: '' }}>

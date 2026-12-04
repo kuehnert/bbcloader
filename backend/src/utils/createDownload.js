@@ -1,5 +1,4 @@
 const parser = require('fast-html-parser');
-const axios = require('axios');
 const Download = require('../models/download');
 const debug = require('./debug');
 
@@ -18,8 +17,8 @@ function dd(n) {
 
 async function getYearForFilm(url) {
   try {
-    const response = await axios.get(url);
-    const root = parser.parse(response.data);
+    const response = await fetch(url);
+    const root = parser.parse(await response.text());
 
     const dateInfo = root.querySelector('.episode-metadata').childNodes[1].childNodes[1].rawText;
     if (dateInfo == null) {
@@ -36,9 +35,18 @@ async function getYearForFilm(url) {
   }
 }
 
+const save = (download) => {
+  try {
+    return { download: Download.create(download) };
+  } catch (error) {
+    console.error(error.message, download.url);
+    return { error };
+  }
+};
+
 const createDownload = async (url) => {
   debug(`createDownload(${url})`)
-  const download = new Download({ url, addedAt: new Date() });
+  const download = { url, addedAt: new Date() };
   const match = url.match(/episode\/(\w+)\/([\w-]+)-series-(\d+)-(\d+)-(.+)$/);
   const match2 = url.match(/episode\/(\w+)\/([\w-]+)-series-(\d+)-episode-(\d+)/);
   const match3 = url.match(/episode\/(\w+)\/([^/]+)-episode-(\d)$/);
@@ -68,13 +76,7 @@ const createDownload = async (url) => {
     download.isFilm = false;
     download.year = await getYearForFilm(url);
 
-    try {
-      await download.save();
-      return { download };
-    } catch (error) {
-      console.error(error);
-      return { error };
-    }
+    return save(download);
   }
 
   const match4 = url.match(/episode\/([^\/]+)(?:\/sign)?\/([^/]+)$/);
@@ -93,13 +95,7 @@ const createDownload = async (url) => {
     }
 
     download.filename = download.programme;
-    try {
-      await download.save();
-      return { download };
-    } catch (error) {
-      console.error(error);
-      return { error };
-    }
+    return save(download);
   }
 
   console.error('Unable to parse URL', url);

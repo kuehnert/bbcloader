@@ -4,6 +4,8 @@
 build
 dist
 data
+downloads
 node_modules
 npm-debug.log
-ecosystem.config.js
+backend/public
+gluetun

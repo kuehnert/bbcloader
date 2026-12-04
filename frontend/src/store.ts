@@ -15,12 +15,12 @@ export const rootReducer = combineReducers({
 });
 
 const store = configureStore({
-  devTools: process.env.NODE_ENV !== 'production',
+  devTools: import.meta.env.DEV,
   reducer: rootReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;
-export type AppThunk = ThunkAction<void, RootState, null, Action<string>>;
+export type AppThunk<ReturnType = void> = ThunkAction<ReturnType, RootState, null, Action<string>>;
 export type AppDispatch = typeof store.dispatch;
 
 export default store;

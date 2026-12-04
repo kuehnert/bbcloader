@@ -47,14 +47,16 @@ const DownloadSchema = Yup.object().shape({
   url: Yup.string().url().required('notwendig'),
   programme: Yup.string().required('notwendig'),
   isFilm: Yup.boolean(),
-  series: Yup.number().when('isFilm', {
+  series: Yup.number().nullable().when('isFilm', {
     is: false,
-    then: Yup.number().required().min(0),
+    then: Yup.number().required('notwendig').min(0),
   }),
-  episodeNumber: Yup.number().when('isFilm', {
+  episodeNumber: Yup.number().nullable().when('isFilm', {
     is: false,
-    then: Yup.number().required(),
+    then: Yup.number().required('notwendig'),
   }),
+  episodeTitle: Yup.string().nullable(),
+  year: Yup.string().nullable(),
   attempts: Yup.number().min(0),
 });
 
@@ -65,7 +67,7 @@ const DownloadForm: React.FC<Props> = ({ download, handleSubmit }) => {
       initialValues={{ ...{ series: 0, episodeNumber: 0, episodeTitle: "" }, ...download }}
       onSubmit={handleSubmit}
       validationSchema={DownloadSchema}>
-      {({ values, setFieldValue }) => (
+      {({ values, setFieldValue, errors, submitCount }) => (
         <Form className='p-grid p-fluid p-justify-end'>
           <MyInput id='bbcID' name='bbcID' label='BBC-ID' as={InputText} />
           <MyInput id='url' name='url' label='URL' as={InputText} />
@@ -166,6 +168,12 @@ const DownloadForm: React.FC<Props> = ({ download, handleSubmit }) => {
           <div className='p-col-3'>
             <Button type='submit' label='Speichern' />
           </div>
+
+          {submitCount > 0 && Object.keys(errors).length > 0 && (
+            <div className='p-col-12 fieldErrorMessage'>
+              Bitte Eingaben prüfen: {Object.entries(errors).map(([k, v]) => `${k}: ${v}`).join(', ')}
+            </div>
+          )}
         </Form>
       )}
     </Formik>

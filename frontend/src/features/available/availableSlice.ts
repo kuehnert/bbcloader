@@ -7,6 +7,7 @@ import authHeader from 'utils/authHeader';
 export interface Available {
   id: string;
   title: string;
+  synopsis?: string;
   categories: string[];
   addedOn: number;
   downloaded?: boolean;
@@ -24,7 +25,7 @@ export const availableSlice = createSlice({
     fetchAvailableSuccess(state, action: PayloadAction<Available[]>) {
       const available = action.payload;
       state.available = available;
-      state.lastBatchAdded = available[0].addedOn;
+      state.lastBatchAdded = available.length > 0 ? available[0].addedOn : -1;
     },
   },
 });
@@ -40,6 +41,20 @@ export const fetchAvailable = (): AppThunk => async (dispatch: any) => {
     available = response.data as Available[];
   } catch (error) {
     dispatch(setErrorAlert(`Fehler beim Laden der verfügbaren Videos.`));
+    return;
+  }
+
+  dispatch(fetchAvailableSuccess(available));
+};
+
+export const refreshAvailable = (): AppThunk => async (dispatch: any) => {
+  let available;
+
+  try {
+    const response = await backend.post('/available/refresh', null, { headers: authHeader() });
+    available = response.data as Available[];
+  } catch (error) {
+    dispatch(setErrorAlert(`Fehler beim Aktualisieren der verfügbaren Videos.`));
     return;
   }
 
