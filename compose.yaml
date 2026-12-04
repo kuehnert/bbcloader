@@ -68,5 +68,5 @@ volumes:
     driver: local
     driver_opts:
       type: cifs
-      device: "//${NAS_HOST:-nas.invalid}/${NAS_SHARE:-share}"
-      o: "addr=${NAS_HOST:-127.0.0.1},username=${NAS_USER:-guest},password=${NAS_PASSWORD:-},vers=${NAS_SMB_VERSION:-3.0},uid=0,gid=0,file_mode=0664,dir_mode=0775${NAS_MOUNT_OPTIONS:-}"
+      device: "//${NAS_HOST:-127.0.0.1}/${NAS_SHARE:-share}"
+      o: "username=${NAS_USER:-guest},password=${NAS_PASSWORD:-},uid=${NAS_UID:-0},gid=${NAS_GID:-0},vers=${NAS_SMB_VERSION:-3.0},file_mode=${NAS_FILE_MODE:-0777},dir_mode=${NAS_DIR_MODE:-0777}${NAS_MOUNT_OPTIONS:-}"
