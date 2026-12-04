@@ -40,6 +40,9 @@ const describe = (error, path) => {
     ECONNRESET: ['Verbindung abgebrochen', 'Plex hat die Verbindung geschlossen. Eventuell https statt http in PLEX_URL verwenden (oder umgekehrt).'],
     UND_ERR_SOCKET: ['Verbindung abgebrochen', 'Plex hat die Verbindung geschlossen. Eventuell https statt http in PLEX_URL verwenden (oder umgekehrt).'],
   };
+  if (/CERT|SELF_SIGNED|UNABLE_TO_VERIFY/.test(code || '')) {
+    known[code] = ['Zertifikat passt nicht', 'Plex hat nur ein Zertifikat für *.plex.direct, nicht für die IP-Adresse. Im Heimnetz einfach http:// statt https:// in PLEX_URL verwenden; steht in Plex „Sichere Verbindungen: Erforderlich“, auf „Bevorzugt“ stellen.'];
+  }
   const [message, hint] = known[code] || [error.message, cause.message && cause.message !== error.message ? cause.message : null];
   return { message, code, hint, url: where };
 };
