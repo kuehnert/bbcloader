@@ -61,6 +61,50 @@ Update:
 git pull && docker compose up -d --build
 ```
 
+## Deployment mit Dockhand
+
+`compose.yaml` funktioniert direkt als Git-Stack in [Dockhand](https://dockhand.pro). Alle Werte
+kommen aus den Stack-Variablen von Dockhand, eine `.env`-Datei ist nicht nötig.
+
+Einmalig auf dem Nipogi: `sudo apt install cifs-utils` und die Ordner für die Daten anlegen:
+
+```bash
+sudo mkdir -p /opt/bbcloader/data /opt/bbcloader/downloads /opt/bbcloader/gluetun
+```
+
+In Dockhand: **Stacks → Neu aus Git**
+
+| Feld          | Wert                                          |
+|---------------|-----------------------------------------------|
+| Repository    | `https://github.com/kuehnert/bbcloader.git`   |
+| Branch        | `master` (bzw. der Branch mit diesem Stand)   |
+| Compose-Datei | `compose.yaml`                                |
+| Stack-Name    | `bbcloader`                                   |
+| Build         | aktivieren (das Image wird aus dem Repo gebaut) |
+
+Stack-Variablen (die mit 🔒 in Dockhand als **Secret** markieren):
+
+```dotenv
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=...                 # 🔒 mindestens 12 Zeichen
+WIREGUARD_PRIVATE_KEY=...          # 🔒 Proton VPN, siehe Abschnitt VPN
+NAS_HOST=192.168.1.10
+NAS_SHARE=Videos
+NAS_USER=bbcloader
+NAS_PASSWORD=...                   # 🔒 ohne Komma
+DATA_PATH=/opt/bbcloader/data
+DOWNLOADS_PATH=/opt/bbcloader/downloads
+GLUETUN_PATH=/opt/bbcloader/gluetun
+```
+
+Alles andere hat sinnvolle Standardwerte (Proton VPN, WireGuard, UK, Port 5000, `REQUIRE_COUNTRY=GB`).
+Überschreiben lässt sich jede Variable aus `.env.example`, z. B. `HTTP_PORT` oder `VPN_SERVER_CITIES`.
+
+Absolute Pfade für `DATA_PATH` usw. sorgen dafür, dass Datenbank und VPN-Daten unabhängig vom
+Arbeitsverzeichnis von Dockhand liegen und ein Neu-Klonen des Repos überleben.
+Ändern sich später die NAS-Zugangsdaten, das Volume `bbcloader_nas` in Dockhand löschen und den
+Stack neu deployen.
+
 ### Speicherorte
 
 | Im Container | Auf dem Host        | Inhalt                                                  |
@@ -69,7 +113,7 @@ git pull && docker compose up -d --build
 | `/downloads` | `./downloads`       | laufende Downloads (lokal, schnell)                     |
 | `/media`     | Samba-Share des NAS | fertige Dateien, `TV/` und `Movies/`                    |
 
-Das Share wird von Docker selbst per CIFS eingebunden (Volume `nas` in `docker-compose.yml`).
+Das Share wird von Docker selbst per CIFS eingebunden (Volume `nas` in `compose.yaml`).
 Docker legt das Volume nur einmal an. Wenn du die NAS-Zugangsdaten später änderst:
 
 ```bash
@@ -77,7 +121,7 @@ docker compose down && docker volume rm bbcloader_nas && docker compose up -d
 ```
 
 Ist das Share schon auf dem Host eingebunden (z. B. per `/etc/fstab` unter `/mnt/nas`), kannst du
-stattdessen in `docker-compose.yml` `- nas:/media` durch `- /mnt/nas/Videos:/media` ersetzen und
+stattdessen in `compose.yaml` `- nas:/media` durch `- /mnt/nas/Videos:/media` ersetzen und
 den `volumes:`-Block unten entfernen.
 
 ### Hinweise
