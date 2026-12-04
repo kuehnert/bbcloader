@@ -93,26 +93,23 @@ NAS_HOST=192.168.1.10
 NAS_SHARE=Videos
 NAS_USER=bbcloader
 NAS_PASSWORD=...                   # 🔒 ohne Komma
-DATA_PATH=/opt/bbcloader/data
-DOWNLOADS_PATH=/opt/bbcloader/downloads
-GLUETUN_PATH=/opt/bbcloader/gluetun
 ```
 
 Alles andere hat sinnvolle Standardwerte (Proton VPN, WireGuard, UK, Port 5000, `REQUIRE_COUNTRY=GB`).
 Überschreiben lässt sich jede Variable aus `.env.example`, z. B. `HTTP_PORT` oder `VPN_SERVER_CITIES`.
 
-Absolute Pfade für `DATA_PATH` usw. sorgen dafür, dass Datenbank und VPN-Daten unabhängig vom
-Arbeitsverzeichnis von Dockhand liegen und ein Neu-Klonen des Repos überleben.
-Ändern sich später die NAS-Zugangsdaten, das Volume `bbcloader_nas` in Dockhand löschen und den
-Stack neu deployen.
+Datenbank und VPN-Daten liegen standardmäßig in den Docker-Volumes `bbcloader_data` und
+`bbcloader_gluetun`. Die überleben ein Neu-Deployen und ein Neu-Klonen des Repos. Wer lieber einen
+Host-Ordner möchte, setzt `DATA_PATH` usw. auf einen **absoluten** Pfad. Relative Pfade wie `./data`
+landen bei Docker Desktop/Dockhand auf der nur etwa 8 GB großen Systemplatte der Docker-VM.
 
 ### Speicherorte
 
 | Im Container | Auf dem Host        | Inhalt                                                  |
 |--------------|---------------------|---------------------------------------------------------|
-| `/data`      | `./data`            | SQLite-Datenbank `bbcloader.db`, generiertes JWT-Secret |
+| `/data`      | Volume `bbcloader_data` | SQLite-Datenbank `bbcloader.db`, generiertes JWT-Secret |
 | `/media`     | Samba-Share des NAS | fertige Dateien (`DESTINATION_TV`, `DESTINATION_MOVIES`) und laufende Downloads in `/media/temp` |
-| `/downloads` | `./downloads`       | nur genutzt, wenn `DOWNLOAD_DIR=/downloads` gesetzt ist  |
+| `/downloads` | Volume `bbcloader_downloads` | nur genutzt, wenn `DOWNLOAD_DIR=/downloads` gesetzt ist  |
 
 Laufende Downloads landen standardmäßig in `/media/temp` auf dem NAS (`DOWNLOAD_DIR`). So füllt sich
 die lokale Platte nie, und das Verschieben am Ende ist nur ein Umbenennen. Reste abgebrochener
@@ -175,7 +172,7 @@ die aufgerufene Adresse und einen Tipp; dort lässt sich die Verbindung auch neu
 * yt-dlp wird bei jedem Containerstart aktualisiert (`YTDLP_AUTO_UPDATE`). Wenn Downloads plötzlich
   fehlschlagen, hilft meist schon `docker compose restart`.
 * Logs: `docker compose logs -f`
-* Backup: das Verzeichnis `./data` sichern.
+* Backup: `docker run --rm -v bbcloader_data:/data -v "$PWD":/backup alpine cp /data/bbcloader.db /backup/`
 * Filme werden mit „Tagged = nein“ angelegt und müssen vor dem Download in der Oberfläche
   geprüft/bearbeitet werden. Serienfolgen werden automatisch getaggt.
 
