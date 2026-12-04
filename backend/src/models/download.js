@@ -44,6 +44,10 @@ const Download = {
     return fromRow(db.prepare('SELECT * FROM downloads WHERE bbcID = ?').get(bbcID));
   },
 
+  allFilenames() {
+    return db.prepare('SELECT filename FROM downloads WHERE filename IS NOT NULL').all().map((r) => r.filename);
+  },
+
   findNextDownload() {
     return fromRow(db.prepare(
       'SELECT * FROM downloads WHERE tagged = 1 AND downloaded = 0 AND inPlex = 0 AND attempts < ? ORDER BY orderIndex LIMIT 1',

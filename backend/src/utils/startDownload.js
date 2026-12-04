@@ -5,6 +5,7 @@ const { countryOk, checkPublicIP } = require('./publicIP');
 const plex = require('./plex');
 const progress = require('./progress');
 const { recordFailure, setRunning } = require('./downloadError');
+const diskSpace = require('./diskSpace');
 
 // Starts the next queued download, unless one is already running.
 const startDownload = async () => {
@@ -23,6 +24,13 @@ const startDownload = async () => {
   const video = Download.findNextDownload();
   if (video == null) {
     return console.log('No download in list');
+  }
+
+  // remove leftovers of other videos, keep this video's partial files so yt-dlp can resume
+  diskSpace.cleanDownloadDir(video.filename, Download.allFilenames());
+  const full = diskSpace.lowSpace();
+  if (full) {
+    return console.error(`Not enough disk space, skipping downloads. ${full}`);
   }
 
   if (!(await countryOk())) {

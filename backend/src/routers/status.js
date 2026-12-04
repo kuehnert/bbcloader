@@ -7,6 +7,7 @@ const debug = require('../utils/debug');
 const { checkPublicIP } = require('../utils/publicIP');
 const plex = require('../utils/plex');
 const progress = require('../utils/progress');
+const diskSpace = require('../utils/diskSpace');
 
 // FETCH STATUS
 router.get('/status', auth, async (req, res) => {
@@ -14,6 +15,8 @@ router.get('/status', auth, async (req, res) => {
   const payload = {
     currentDownload: global.currentDownload,
     progress: global.currentDownload ? progress.get() : null,
+    disk: diskSpace.status(),
+    lowSpace: diskSpace.lowSpace(),
     shareAvailable: shareAvailable(),
     lastUpdate: new Date(),
     downloadsActive: global.downloadsActive,
