@@ -24,7 +24,7 @@ export const availableSlice = createSlice({
     fetchAvailableSuccess(state, action: PayloadAction<Available[]>) {
       const available = action.payload;
       state.available = available;
-      state.lastBatchAdded = available[0].addedOn;
+      state.lastBatchAdded = available.length > 0 ? available[0].addedOn : -1;
     },
   },
 });

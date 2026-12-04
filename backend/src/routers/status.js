@@ -1,24 +1,17 @@
 const express = require('express');
 const router = new express.Router();
 const auth = require('../middleware/auth');
-const _ = require('lodash');
-const Download = require('../models/download');
-const fetchEpisodes = require('../utils/fetchEpisodes');
-const createDownload = require('../utils/createDownload');
 const startDownload = require('../utils/startDownload');
 const { shareAvailable, getEnv } = require('../utils/shareAvailable');
 const debug = require('../utils/debug');
 
 // FETCH STATUS
-router.get('/status', auth, async (req, res) => {
-  console.log('downloadsActive', downloadsActive);
-  console.log('global.downloadsActive', global.downloadsActive);
-
+router.get('/status', auth, (req, res) => {
   const payload = {
-    currentDownload,
+    currentDownload: global.currentDownload,
     shareAvailable: shareAvailable(),
     lastUpdate: new Date(),
-    downloadsActive,
+    downloadsActive: global.downloadsActive,
     env: getEnv(),
   };
 
@@ -26,7 +19,7 @@ router.get('/status', auth, async (req, res) => {
   res.send(payload);
 });
 
-router.post('/toggleDownloads', auth, async (req, res) => {
+router.post('/toggleDownloads', auth, (req, res) => {
   global.downloadsActive = !global.downloadsActive;
   res.send(global.downloadsActive);
   if (global.downloadsActive) {

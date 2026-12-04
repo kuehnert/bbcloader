@@ -1,98 +1,102 @@
-const mongoose = require('mongoose');
-const validator = require('validator');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const validator = require('validator');
+const db = require('../db/sqlite');
 
-const userSchema = mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-  },
-  email: {
-    type: String,
-    unique: true,
-    required: true,
-    trim: true,
-    lowercase: true,
-    validate(value) {
-      if (!validator.isEmail(value)) {
-        throw new Error('E-Mail is invalid');
-      }
-    }
-  },
-  password: {
-    type: String,
-    required: true,
-    trim: true,
-    minLength: 12,
-    validate(value) {
-      if (value.toLowerCase().includes('password')) {
-        throw new Error("Password too simple!");
-      }
-    }
-  },
-  tokens: [{
-    token: {
-      type: String,
-      required: true
-    }
-  }]
-});
+const TOKEN_LIFETIME = process.env.TOKEN_LIFETIME || '30d';
 
-userSchema.methods.generateAuthToken = async function () {
-  const user = this;
-  const token = jwt.sign({ _id: user._id.toString() }, process.env.TOKEN_SECRET);
-  user.tokens = [...user.tokens, { token }];
-  await user.save();
-  return token;
-};
+// Never send the password hash to the client
+const toJSON = (row) => row && ({ _id: String(row.id), id: String(row.id), name: row.name, email: row.email });
 
-userSchema.statics.findByCredentials = async (email, password) => {
-  const user = await User.findOne({ email });
-
-  if (!user) {
-    throw new Error("Unable to login");
+const validate = ({ email, password }) => {
+  if (email !== undefined && !validator.isEmail(email)) {
+    throw new Error('E-Mail is invalid');
   }
-
-  const isMatch = await bcrypt.compare(password, user.password);
-  if (!isMatch) {
-    throw new Error("Unable to login");
-  }
-
-  return user;
-};
-
-// Hash the plain password before saving
-userSchema.pre('save', async function (next) {
-  const user = this;
-
-  if (user.isModified('password')) {
-    user.password = await bcrypt.hash(user.password, 8);
-  }
-
-  next();
-});
-
-const User = mongoose.model("user", userSchema);
-
-const checkAdmin = async () => {
-  const admin = await User.findOne({ email: "mk@mister-k.net" });
-
-  if (!admin) {
-    const me = new User({ name: "mk", email: "mk@mister-k.net", password: process.env.DEFAULT_ADMIN_PASSWORD });
-    console.log('admin user not found, creating...');
-    me.save().then(() => {
-      console.log('admin user created');
-    }).catch((error) => {
-      console.error("Error creating admin, exiting: ", error);
-      process.exit(1);
-    });
-  } else {
-    console.log('admin user found.');
+  if (password !== undefined) {
+    if (password.length < 12) throw new Error('Password must be at least 12 characters long');
+    if (password.toLowerCase().includes('password')) throw new Error('Password too simple!');
   }
 };
 
-checkAdmin();
+const User = {
+  toJSON,
+
+  findAll() {
+    return db.prepare('SELECT * FROM users').all().map(toJSON);
+  },
+
+  findById(id) {
+    return toJSON(db.prepare('SELECT * FROM users WHERE id = ?').get(id));
+  },
+
+  create({ name, email, password }) {
+    email = email.trim().toLowerCase();
+    validate({ email, password });
+    const hash = bcrypt.hashSync(password.trim(), 10);
+    const info = db.prepare('INSERT INTO users (name, email, password) VALUES (?, ?, ?)').run(name.trim(), email, hash);
+    return this.findById(info.lastInsertRowid);
+  },
+
+  update(id, { name, email, password }) {
+    if (email !== undefined) email = email.trim().toLowerCase();
+    validate({ email, password });
+    const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+    if (!user) return null;
+    db.prepare('UPDATE users SET name = ?, email = ?, password = ? WHERE id = ?').run(
+      name !== undefined ? name.trim() : user.name,
+      email !== undefined ? email : user.email,
+      password !== undefined ? bcrypt.hashSync(password.trim(), 10) : user.password,
+      id,
+    );
+    return this.findById(id);
+  },
+
+  findByCredentials(email, password) {
+    const user = db.prepare('SELECT * FROM users WHERE email = ?').get(String(email || '').trim().toLowerCase());
+    if (!user || !bcrypt.compareSync(String(password || ''), user.password)) {
+      throw new Error('Unable to login');
+    }
+    return toJSON(user);
+  },
+
+  generateAuthToken(user) {
+    const token = jwt.sign({ _id: user._id }, process.env.TOKEN_SECRET, { expiresIn: TOKEN_LIFETIME });
+    db.prepare('INSERT INTO tokens (token, user_id) VALUES (?, ?)').run(token, user._id);
+    return token;
+  },
+
+  findByToken(userId, token) {
+    const row = db.prepare(
+      'SELECT u.* FROM users u JOIN tokens t ON t.user_id = u.id WHERE u.id = ? AND t.token = ?',
+    ).get(userId, token);
+    return toJSON(row);
+  },
+
+  removeToken(token) {
+    db.prepare('DELETE FROM tokens WHERE token = ?').run(token);
+  },
+};
+
+// Make sure an admin account exists (credentials from the environment)
+const ensureAdmin = () => {
+  const count = db.prepare('SELECT COUNT(*) AS n FROM users').get().n;
+  if (count > 0) return;
+
+  const { ADMIN_NAME = 'admin', ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+    console.error('No users in database and ADMIN_EMAIL / ADMIN_PASSWORD not set. Exiting.');
+    process.exit(1);
+  }
+
+  try {
+    User.create({ name: ADMIN_NAME, email: ADMIN_EMAIL, password: ADMIN_PASSWORD });
+    console.log(`Admin user ${ADMIN_EMAIL} created.`);
+  } catch (error) {
+    console.error('Error creating admin user, exiting:', error.message);
+    process.exit(1);
+  }
+};
+
+ensureAdmin();
 
 module.exports = User;

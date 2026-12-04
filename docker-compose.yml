@@ -1,0 +1,24 @@
+services:
+  bbcloader:
+    build: .
+    image: bbcloader:latest
+    container_name: bbcloader
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "${HTTP_PORT:-5000}:5000"
+    volumes:
+      # SQLite database + generated token secret
+      - ./data:/data
+      # Local scratch dir for running downloads (files are moved to the NAS when complete)
+      - ./downloads:/downloads
+      # Samba share on the NAS (see volume definition below)
+      - nas:/media
+
+volumes:
+  nas:
+    driver: local
+    driver_opts:
+      type: cifs
+      device: "//${NAS_HOST}/${NAS_SHARE}"
+      o: "addr=${NAS_HOST},username=${NAS_USER},password=${NAS_PASSWORD},vers=${NAS_SMB_VERSION:-3.0},uid=0,gid=0,file_mode=0664,dir_mode=0775"

@@ -40,7 +40,7 @@ const AddDownload: React.FC = () => {
     event.preventDefault();
     const url = event.dataTransfer.getData('text');
 
-    if (schema.isValid(url) && url.match(/bbc\.co\.uk/)) {
+    if ((await schema.isValid(url)) && url.match(/bbc\.co\.uk/)) {
       dispatch(createDownload(url));
       setDropState('success');
     } else {

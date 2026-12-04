@@ -1,41 +1,14 @@
 const fs = require('fs-extra');
 const path = require('path');
-const _ = require('lodash');
-const util = require('util');
-const exec = util.promisify(require('child_process').exec);
 
-function shareAvailable(share) {
-  return fs.existsSync(share);
-}
-
+// Moves a file from the local download directory onto the share.
+// fs.move falls back to copy + delete when crossing file systems (e.g. onto a Samba mount).
 const moveVideo = async (sourceDir, destination, filename, ext) => {
-  if (!fs.existsSync(destination)) {
-    console.log(`Creating folder '${destination}'`);
-    fs.mkdirSync(destination, { recursive: true });
-  }
-
+  await fs.ensureDir(destination);
   const fromFile = path.join(sourceDir, `${filename}.${ext}`);
   const toFile = path.join(destination, `${filename}.${ext}`);
-
-  try {
-    // await fs.copy(fromFile, toFile);
-    const { stdout, stderr } = await exec(`cp "${fromFile}" "${toFile}" `)
-    console.log('stdout', JSON.stringify(stdout, null, 4));
-    console.log('stderr', JSON.stringify(stderr, null, 4));
-
-    console.log('Copied file successfully', toFile);
-  } catch (error) {
-    console.error("Error copying file", error);
-    return error;
-  }
-
-  try {
-    await fs.remove(fromFile);
-    console.log('Removed source file successfully', fromFile);
-  } catch (error) {
-    console.error("Error removing file", error);
-    return error;
-  }
+  await fs.move(fromFile, toFile, { overwrite: true });
+  console.log('Moved file', fromFile, '->', toFile);
 };
 
 module.exports = moveVideo;

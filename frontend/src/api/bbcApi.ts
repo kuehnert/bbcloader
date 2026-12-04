@@ -1,7 +1,9 @@
 import axios from 'axios';
 
+// Frontend and backend are served from the same origin (one Docker container),
+// so the API lives under the relative path /api.
 const bbcApi = axios.create({
-  baseURL: process.env.REACT_APP_BBCLOADER_API_ENDPOINT || 'http://192.168.168.4:5000'
+  baseURL: import.meta.env.VITE_API_ENDPOINT || '/api',
 });
 
 export default bbcApi;
