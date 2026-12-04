@@ -17,6 +17,10 @@ export interface Download {
   downloadedAt?: string;
   inPlex?: boolean;
   fileSize?: number;
+  lastError?: string;
+  lastErrorHint?: string;
+  lastErrorLog?: string;
+  lastErrorAt?: string;
 }
 
 export interface Progress {

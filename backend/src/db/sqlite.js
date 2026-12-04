@@ -66,6 +66,9 @@ if (!columns.includes('inPlex')) {
 if (!columns.includes('fileSize')) {
   db.exec('ALTER TABLE downloads ADD COLUMN fileSize INTEGER');
 }
+for (const column of ['lastError', 'lastErrorHint', 'lastErrorLog', 'lastErrorAt']) {
+  if (!columns.includes(column)) db.exec(`ALTER TABLE downloads ADD COLUMN ${column} TEXT`);
+}
 
 console.log(`SQLite database: ${dbPath}`);
 

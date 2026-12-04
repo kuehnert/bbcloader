@@ -10,6 +10,13 @@ const runYtDlp = (args) => new Promise((resolve, reject) => {
   console.log(`Download started: ${bin} ${args.join(' ')}`);
   const child = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
 
+  // the last lines of output (without progress), saved with the download if it fails
+  const tail = [];
+  const remember = (line) => {
+    tail.push(line.length > 500 ? `${line.slice(0, 500)}…` : line);
+    if (tail.length > 40) tail.shift();
+  };
+
   // stdout: progress lines go to the UI, everything else to the log
   let buffer = '';
   let lastLogged = 0;
@@ -27,20 +34,33 @@ const runYtDlp = (args) => new Promise((resolve, reject) => {
         }
       } else if (line.trim()) {
         if (/^\[(Merger|FixupM3u8|VideoConvertor|VideoRemuxer)\]/.test(line)) progress.phase('merge');
+        remember(line);
         console.log(line);
       }
     }
   });
 
-  let stderr = '';
+  let errBuffer = '';
   child.stderr.on('data', (chunk) => {
-    stderr += chunk;
     process.stderr.write(chunk);
+    errBuffer += chunk;
+    const lines = errBuffer.split(/\r?\n/);
+    errBuffer = lines.pop();
+    lines.filter((l) => l.trim()).forEach(remember);
   });
-  child.on('error', reject);
-  child.on('close', (code) => {
-    if (code === 0) resolve();
-    else reject(new Error(`yt-dlp exited with code ${code}: ${stderr.trim().split('\n').pop() || ''}`));
+  child.on('error', (error) => {
+    error.message = `yt-dlp konnte nicht gestartet werden: ${error.message}`;
+    reject(error);
+  });
+  child.on('close', (code, signal) => {
+    if (errBuffer.trim()) remember(errBuffer);
+    if (code === 0) return resolve();
+    // yt-dlp's own "ERROR: ..." line says most, otherwise the last line of output
+    const errorLine = [...tail].reverse().find((l) => /^ERROR:/.test(l)) || tail[tail.length - 1] || '';
+    const how = signal ? `wurde beendet (${signal})` : `ist mit Code ${code} abgebrochen`;
+    const error = new Error(`yt-dlp ${how}${errorLine ? `: ${errorLine.replace(/^ERROR:\s*/, '')}` : ''}`);
+    error.log = tail;
+    reject(error);
   });
 });
 

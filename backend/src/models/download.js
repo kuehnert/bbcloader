@@ -5,6 +5,7 @@ const BOOLEAN_FIELDS = ['downloaded', 'isFilm', 'tagged', 'inPlex'];
 const COLUMNS = [
   'url', 'bbcID', 'addedAt', 'attempts', 'downloaded', 'downloadedAt', 'episodeNumber', 'episodeTitle',
   'filename', 'isFilm', 'orderIndex', 'programme', 'series', 'tagged', 'year', 'inPlex', 'fileSize',
+  'lastError', 'lastErrorHint', 'lastErrorLog', 'lastErrorAt',
 ];
 
 // Convert a DB row into the JSON shape the frontend expects

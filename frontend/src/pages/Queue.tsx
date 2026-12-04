@@ -25,6 +25,26 @@ function Tag({ tone, children }: { tone: 'wait' | 'info' | 'warn' | 'live'; chil
   );
 }
 
+function FailureInfo({ d }: { d: Download }) {
+  return (
+    <div className="w-full rounded-md bg-alarm/10 px-3 py-2 text-[0.95rem]">
+      <p className="text-paper">
+        <span className="font-bold text-alarm">Letzter Fehler{d.lastErrorAt ? ` (${formatDate(d.lastErrorAt)})` : ''}: </span>
+        <span className="break-words">{d.lastError}</span>
+      </p>
+      {d.lastErrorHint && <p className="mt-1 text-muted">{d.lastErrorHint}</p>}
+      {d.lastErrorLog && (
+        <details className="mt-1">
+          <summary className="cursor-pointer text-cyan">Ausgabe von yt-dlp</summary>
+          <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded bg-night p-3 font-mono text-[0.8rem] leading-snug text-muted">
+            {d.lastErrorLog}
+          </pre>
+        </details>
+      )}
+    </div>
+  );
+}
+
 function Row({ d, current, onEdit }: { d: Download; current: boolean; onEdit: () => void }) {
   const remove = useDeleteDownload();
   const detail = d.isFilm
@@ -70,6 +90,7 @@ function Row({ d, current, onEdit }: { d: Download; current: boolean; onEdit: ()
           }
         />
       </div>
+      {d.lastError && !current && d.attempts > 0 && <FailureInfo d={d} />}
     </li>
   );
 }

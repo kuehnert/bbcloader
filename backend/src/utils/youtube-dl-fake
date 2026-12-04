@@ -24,6 +24,11 @@ const timer = setInterval(() => {
     // HLS: only an estimate, like BBC iPlayer streams
     console.log(`BBCPROG|${id}|${vcodec}|${downloaded}|NA|${Math.round(total)}|${(total / (seconds / 2)).toFixed(1)}|${Math.round((1 - local) * seconds / 2)}|${Math.round(local * 200)}|200|${acodec}`);
   }
+  if (process.env.FAKE_FAIL && step >= steps / 3) {
+    console.log('[hls] Downloading m3u8 manifest');
+    console.error(`ERROR: [bbc.co.uk] ${url.split('/')[5]}: ${process.env.FAKE_FAIL}`);
+    process.exit(1);
+  }
   if (step >= steps) {
     clearInterval(timer);
     console.log(`[Merger] Merging formats into "${output}"`);

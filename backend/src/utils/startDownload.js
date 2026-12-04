@@ -4,6 +4,7 @@ const { shareAvailable } = require('./shareAvailable');
 const { countryOk, checkPublicIP } = require('./publicIP');
 const plex = require('./plex');
 const progress = require('./progress');
+const { recordFailure, setRunning } = require('./downloadError');
 
 // Starts the next queued download, unless one is already running.
 const startDownload = async () => {
@@ -46,14 +47,23 @@ const startDownload = async () => {
   console.log(`Starting download ${video.url} (attempt ${video.attempts})...`);
 
   progress.start();
+  setRunning(video.bbcID);
   try {
     const { fileSize } = await downloadVideo(video);
     Download.update(video.bbcID, { downloaded: true, downloadedAt: new Date(), fileSize });
+    setRunning(null);
     global.currentDownload = null;
     progress.clear();
     startDownload();
   } catch (error) {
-    console.error(`Error downloading ${video.url}: ${error.message}`);
+    console.error(`Error downloading ${video.url} (attempt ${video.attempts}): ${error.message}`);
+    if (error.stack && !error.log) console.error(error.stack);
+    try {
+      recordFailure(video, error);
+    } catch (e) {
+      console.error('Could not save the error:', e.message);
+    }
+    setRunning(null);
     global.currentDownload = null;
     progress.clear();
   }
