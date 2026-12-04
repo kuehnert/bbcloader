@@ -5,6 +5,8 @@ Web-App zum Einreihen von BBC-iPlayer-Sendungen und -Filmen. Ein Hintergrund-Job
 verschiebt alles auf ein Samba-Share (NAS), sortiert nach `TV/<Sendung>/` bzw. `Movies/<Film>/`.
 
 Frontend (React/Vite) und Backend (Node/Express, SQLite) laufen zusammen in **einem** Docker-Container.
+Das Image baut GitHub Actions bei jedem Push und legt es als `ghcr.io/kuehnert/bbcloader` ab
+(`latest` = Branch `master`, sonst Tag = Branchname). Lokal bauen: `docker build -t ghcr.io/kuehnert/bbcloader:latest .`
 
 ## Deployment auf dem Nipogi
 
@@ -49,7 +51,7 @@ git clone https://github.com/kuehnert/bbcloader.git
 cd bbcloader
 cp .env.example .env
 nano .env          # Admin-Zugang, VPN-Anbieter + Zugangsdaten, NAS_HOST, NAS_SHARE, NAS_USER, NAS_PASSWORD
-docker compose up -d --build
+docker compose up -d
 ```
 
 Danach ist die App unter `http://<nipogi>:5000` erreichbar. Beim ersten Start wird der Admin aus
@@ -58,7 +60,7 @@ Danach ist die App unter `http://<nipogi>:5000` erreichbar. Beim ersten Start wi
 Update:
 
 ```bash
-git pull && docker compose up -d --build
+git pull && docker compose pull && docker compose up -d
 ```
 
 ## Deployment mit Dockhand
@@ -80,7 +82,6 @@ In Dockhand: **Stacks → Neu aus Git**
 | Branch        | `master` (bzw. der Branch mit diesem Stand)   |
 | Compose-Datei | `compose.yaml`                                |
 | Stack-Name    | `bbcloader`                                   |
-| Build         | aktivieren (das Image wird aus dem Repo gebaut) |
 
 Stack-Variablen (die mit 🔒 in Dockhand als **Secret** markieren):
 

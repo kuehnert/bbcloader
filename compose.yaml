@@ -30,8 +30,10 @@ services:
       STREAM_ONLY: ${VPN_STREAM_ONLY:-on}
 
   bbcloader:
-    build: .
-    image: bbcloader:latest
+    # Prebuilt by GitHub Actions on every push (see .github/workflows/docker.yml).
+    # BBCLOADER_TAG: latest = master branch, or a branch name like claude-wonderful-lovelace-3xk222
+    image: ghcr.io/kuehnert/bbcloader:${BBCLOADER_TAG:-latest}
+    pull_policy: always
     container_name: bbcloader
     restart: unless-stopped
     # All internet traffic goes through the VPN container.
