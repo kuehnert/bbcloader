@@ -155,6 +155,15 @@ Plex-Token finden: in Plex Web bei einem beliebigen Film „⋯ → Medieninfo �
 Adresse steht `X-Plex-Token=…`. Da der BBC-Loader hinter dem VPN hängt, muss das Heimnetz in
 `LAN_SUBNETS` stehen (z. B. `192.168.168.0/24`), sonst erreicht er Plex nicht.
 
+Klappt die Verbindung nicht, zeigt *Warteschlange → Technische Details → Plex* den genauen Grund,
+die aufgerufene Adresse und einen Tipp; dort lässt sich die Verbindung auch neu aufbauen.
+
+| Fehler | Bedeutung |
+| --- | --- |
+| Plex antwortet nicht rechtzeitig / Zeitüberschreitung | Pakete kommen nicht an. Fast immer: `LAN_SUBNETS` fehlt oder steht nicht als `FIREWALL_OUTBOUND_SUBNETS` im `vpn`-Dienst. Läuft Plex auf demselben Windows-PC wie Docker: in der Windows-Firewall eingehend TCP 32400 erlauben (für das Profil „Privat“ und das Docker/WSL-Netz). |
+| Verbindung abgelehnt | Der Rechner antwortet, aber Plex nicht: falscher Port oder Plex läuft nicht. |
+| Token ungültig (HTTP 401) | `PLEX_TOKEN` neu auslesen. |
+
 ### Hinweise
 
 * yt-dlp wird bei jedem Containerstart aktualisiert (`YTDLP_AUTO_UPDATE`). Wenn Downloads plötzlich

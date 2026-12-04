@@ -1,6 +1,6 @@
 import { ExternalLink } from 'lucide-react';
 import { useFinished } from '@/lib/queries';
-import { episodeCode, formatDate } from '@/lib/utils';
+import { episodeCode, formatBytes, formatDate } from '@/lib/utils';
 
 export default function Finished() {
   const { data, isLoading, error } = useFinished();
@@ -26,6 +26,7 @@ export default function Finished() {
                     {d.isFilm ? ['Film', d.year].filter(Boolean).join(', ') : [episodeCode(d.series, d.episodeNumber), d.episodeTitle].filter(Boolean).join('  ')}
                   </p>
                 </div>
+                {d.fileSize ? <span className="text-muted tabular-nums">{formatBytes(d.fileSize)}</span> : null}
                 <time className="text-muted" dateTime={d.downloadedAt}>
                   {formatDate(d.downloadedAt)}
                 </time>

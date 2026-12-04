@@ -55,7 +55,7 @@ router.post('/downloads', auth, async (req, res) => {
 // UPDATE
 router.patch('/downloads/:id', auth, (req, res) => {
   const ALLOWED = ['attempts', 'episodeNumber', 'episodeTitle', 'filename', 'isFilm', 'orderIndex', 'programme', 'series', 'tagged', 'year', 'inPlex'];
-  const IGNORED = ['addedAt', 'bbcID', 'downloaded', 'downloadedAt', 'url', '_id', 'id', '__v'];
+  const IGNORED = ['addedAt', 'bbcID', 'downloaded', 'downloadedAt', 'url', '_id', 'id', '__v', 'fileSize'];
   const updates = Object.keys(req.body).filter((k) => !IGNORED.includes(k));
   const invalid = updates.filter((k) => !ALLOWED.includes(k));
 

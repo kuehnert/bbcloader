@@ -3,6 +3,7 @@ const downloadVideo = require('./downloadVideo');
 const { shareAvailable } = require('./shareAvailable');
 const { countryOk, checkPublicIP } = require('./publicIP');
 const plex = require('./plex');
+const progress = require('./progress');
 
 // Starts the next queued download, unless one is already running.
 const startDownload = async () => {
@@ -44,14 +45,17 @@ const startDownload = async () => {
   global.currentDownload = video;
   console.log(`Starting download ${video.url} (attempt ${video.attempts})...`);
 
+  progress.start();
   try {
-    await downloadVideo(video);
-    Download.update(video.bbcID, { downloaded: true, downloadedAt: new Date() });
+    const { fileSize } = await downloadVideo(video);
+    Download.update(video.bbcID, { downloaded: true, downloadedAt: new Date(), fileSize });
     global.currentDownload = null;
+    progress.clear();
     startDownload();
   } catch (error) {
     console.error(`Error downloading ${video.url}: ${error.message}`);
     global.currentDownload = null;
+    progress.clear();
   }
 };
 

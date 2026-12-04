@@ -53,6 +53,11 @@
 }
 
 /* the blinking cursor of the "now downloading" strip */
+@keyframes slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
 @keyframes blink {
   50% {
     opacity: 0;

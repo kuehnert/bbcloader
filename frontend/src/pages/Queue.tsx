@@ -1,13 +1,13 @@
-import { ExternalLink, FileDown, Pencil, Trash2 } from 'lucide-react';
+import { ExternalLink, FileDown, Pencil, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import AddDownload from '@/components/AddDownload';
 import EditDownload from '@/components/EditDownload';
 import NowStrip from '@/components/NowStrip';
 import { Button } from '@/components/ui/button';
 import { Confirm } from '@/components/ui/dialog';
-import type { Download } from '@/lib/api';
-import { downloadQueueTxt, useClearDownloads, useDeleteDownload, useQueue, useStatus } from '@/lib/queries';
-import { cn, episodeCode } from '@/lib/utils';
+import type { Download, Status } from '@/lib/api';
+import { downloadQueueTxt, useClearDownloads, useDeleteDownload, useQueue, useRefreshPlex, useStatus } from '@/lib/queries';
+import { cn, episodeCode, formatDate } from '@/lib/utils';
 
 function Tag({ tone, children }: { tone: 'wait' | 'info' | 'warn' | 'live'; children: React.ReactNode }) {
   return (
@@ -74,13 +74,64 @@ function Row({ d, current, onEdit }: { d: Download; current: boolean; onEdit: ()
   );
 }
 
+function PlexInfo({ plex }: { plex: Status['plex'] }) {
+  const refresh = useRefreshPlex();
+  const e = plex.error;
+  return (
+    <div className={`mt-6 rounded-lg p-4 ring-1 ${e ? 'ring-alarm' : 'ring-line'}`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h3 className="flex-1 font-bold text-paper">Plex</h3>
+        <Button size="sm" onClick={() => refresh.mutate()} disabled={refresh.isPending}>
+          <RefreshCw className={refresh.isPending ? 'animate-spin' : ''} />
+          {refresh.isPending ? 'Verbinde…' : 'Erneut verbinden'}
+        </Button>
+      </div>
+      <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-[0.95rem]">
+        <dt>Adresse</dt>
+        <dd className="break-all text-paper">{plex.url}</dd>
+        {plex.loadedAt ? (
+          <>
+            <dt>Bibliothek</dt>
+            <dd className="text-paper">
+              {plex.films} Filme, {plex.shows} Serien, {plex.episodes} Folgen (Stand {formatDate(plex.loadedAt)})
+            </dd>
+          </>
+        ) : null}
+        {e && (
+          <>
+            <dt>Fehler</dt>
+            <dd className="text-alarm">
+              {e.message}
+              {e.code && <span className="text-muted"> ({e.code})</span>}
+              {e.at && <span className="text-muted">, {formatDate(e.at)}</span>}
+            </dd>
+            <dt>Aufgerufen</dt>
+            <dd className="break-all text-paper">{e.url}</dd>
+            {e.hint && (
+              <>
+                <dt>Tipp</dt>
+                <dd className="text-paper">{e.hint}</dd>
+              </>
+            )}
+          </>
+        )}
+        {!e && !plex.loadedAt && (
+          <>
+            <dt>Zustand</dt>
+            <dd className="text-paper">wird geladen</dd>
+          </>
+        )}
+      </dl>
+    </div>
+  );
+}
+
 function TechInfo() {
   const { data: s } = useStatus();
   if (!s) return null;
   const rows: [string, string][] = [
     ['Öffentliche IP', s.publicIP ? `${s.publicIP} (${s.country})` : 'keine Verbindung'],
     ...Object.entries(s.env),
-    ...(s.plex.configured ? ([['Plex', s.plex.ok ? `${s.plex.films} Filme, ${s.plex.shows} Serien, ${s.plex.episodes} Folgen` : s.plex.error || 'lädt']] as [string, string][]) : []),
   ];
   return (
     <details className="group mt-12 text-muted">
@@ -93,6 +144,7 @@ function TechInfo() {
           </div>
         ))}
       </dl>
+      {s.plex.configured && <PlexInfo plex={s.plex} />}
     </details>
   );
 }
