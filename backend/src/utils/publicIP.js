@@ -22,12 +22,15 @@ const checkPublicIP = async (force = false) => {
   return cache;
 };
 
-// REQUIRE_COUNTRY (e.g. GB): only download when traffic leaves from that country
+// REQUIRE_COUNTRY (e.g. "GB" or "GB,IE"): only download when traffic leaves from one of these countries
+const allowedCountries = () => (process.env.REQUIRE_COUNTRY || '')
+  .toUpperCase().split(',').map((c) => c.trim()).filter(Boolean);
+
 const countryOk = async () => {
-  const required = (process.env.REQUIRE_COUNTRY || '').toUpperCase();
-  if (!required) return true;
+  const allowed = allowedCountries();
+  if (allowed.length === 0) return true;
   const { country } = await checkPublicIP(true);
-  return country === required;
+  return allowed.includes(country);
 };
 
 module.exports = { checkPublicIP, countryOk };

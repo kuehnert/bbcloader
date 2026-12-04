@@ -33,8 +33,8 @@ services:
 
   bbcloader:
     # Prebuilt by GitHub Actions on every push (see .github/workflows/docker.yml).
-    # BBCLOADER_TAG: latest = master branch, or a branch name like claude-wonderful-lovelace-3xk222
-    image: ghcr.io/kuehnert/bbcloader:${BBCLOADER_TAG:-latest}
+    # IMAGE_TAG: latest = master branch, or a branch name like claude-wonderful-lovelace-3xk222
+    image: ghcr.io/kuehnert/bbcloader:${IMAGE_TAG:-latest}
     pull_policy: always
     container_name: bbcloader
     restart: unless-stopped

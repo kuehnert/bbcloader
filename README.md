@@ -33,7 +33,7 @@ Voreingestellt ist **Proton VPN mit WireGuard** (UK-Server brauchen einen bezahl
 Andere Anbieter: `VPN_SERVICE_PROVIDER`, `VPN_TYPE` und Zugangsdaten laut gluetun-Wiki
 („Providers“) eintragen.
 
-Mit `REQUIRE_COUNTRY=GB` startet der BBC-Loader Downloads nur, wenn die öffentliche IP wirklich in
+Mit `REQUIRE_COUNTRY=GB` (mehrere Länder mit Komma, z. B. `GB,IE`) startet der BBC-Loader Downloads nur, wenn die öffentliche IP wirklich in
 Großbritannien liegt. Die Status-Kachel „VPN / Public IP“ zeigt Land und IP an.
 
 Prüfen von Hand:

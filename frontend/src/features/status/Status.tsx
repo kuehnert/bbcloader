@@ -26,7 +26,7 @@ const Status: React.FC = () => {
       <StatusCard title='Share Online' content={shareAvailable ? '✔' : '❌'} />
       <StatusCard
         title='VPN / Public IP'
-        condition={!!country && (!requiredCountry || country === requiredCountry)}
+        condition={!!country && (!requiredCountry || requiredCountry.toUpperCase().split(',').map(c => c.trim()).includes(country))}
         content={country ? `${country} (${publicIP})` : 'offline'}
       />
       <StatusCard
