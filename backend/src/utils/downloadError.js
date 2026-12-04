@@ -53,19 +53,20 @@ const setRunning = (bbcID) => {
 // Called at start-up: a download that was running when the server stopped gets a reason
 const recoverInterrupted = () => {
   const row = db.prepare(`SELECT value FROM settings WHERE key = '${RUNNING_KEY}'`).get();
-  if (!row) return;
+  if (!row) return null;
   const video = Download.findByBbcID(row.value);
   if (video && !video.downloaded) {
     console.log(`Download was interrupted by a restart: ${video.filename}`);
     Download.update(video.bbcID, {
       attempts: Math.max(0, (video.attempts || 1) - 1), // a restart is not the video's fault
       lastError: 'Abgebrochen, weil der Server während des Downloads neu gestartet oder gestoppt wurde',
-      lastErrorHint: 'Kein Fehler der Sendung, zählt nicht als Fehlversuch. Der Download startet beim nächsten Durchlauf neu.',
+      lastErrorHint: 'Kein Fehler der Sendung, zählt nicht als Fehlversuch. Der Download wird beim nächsten Durchlauf fortgesetzt.',
       lastErrorLog: null,
       lastErrorAt: new Date(),
     });
   }
   setRunning(null);
+  return video && !video.downloaded ? video : null;
 };
 
 module.exports = { recordFailure, setRunning, recoverInterrupted, hintFor };
