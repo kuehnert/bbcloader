@@ -111,8 +111,14 @@ Stack neu deployen.
 | Im Container | Auf dem Host        | Inhalt                                                  |
 |--------------|---------------------|---------------------------------------------------------|
 | `/data`      | `./data`            | SQLite-Datenbank `bbcloader.db`, generiertes JWT-Secret |
-| `/downloads` | `./downloads`       | laufende Downloads (lokal, schnell)                     |
-| `/media`     | Samba-Share des NAS | fertige Dateien, `TV/` und `Movies/`                    |
+| `/media`     | Samba-Share des NAS | fertige Dateien (`DESTINATION_TV`, `DESTINATION_MOVIES`) und laufende Downloads in `/media/temp` |
+| `/downloads` | `./downloads`       | nur genutzt, wenn `DOWNLOAD_DIR=/downloads` gesetzt ist  |
+
+Laufende Downloads landen standardmäßig in `/media/temp` auf dem NAS (`DOWNLOAD_DIR`). So füllt sich
+die lokale Platte nie, und das Verschieben am Ende ist nur ein Umbenennen. Reste abgebrochener
+Downloads räumt der BBC-Loader selbst weg. Dabei löscht er nur seine eigenen Dateien
+(yt-dlp-Zwischendateien und Dateien, die wie ein Eintrag der Warteschlange heißen).
+Sind weniger als `MIN_FREE_GB` (Standard 3) frei, pausieren die Downloads, und die Oberfläche sagt warum.
 
 Das Share wird von Docker selbst per CIFS eingebunden (Volume `nas` in `compose.yaml`).
 Docker legt das Volume nur einmal an. Wenn du die NAS-Zugangsdaten später änderst:

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Confirm } from '@/components/ui/dialog';
 import type { Download, Status } from '@/lib/api';
 import { downloadQueueTxt, useClearDownloads, useDeleteDownload, useQueue, useRefreshPlex, useStatus } from '@/lib/queries';
-import { cn, episodeCode, formatDate } from '@/lib/utils';
+import { cn, episodeCode, formatBytes, formatDate } from '@/lib/utils';
 
 function Tag({ tone, children }: { tone: 'wait' | 'info' | 'warn' | 'live'; children: React.ReactNode }) {
   return (
@@ -153,6 +153,16 @@ function TechInfo() {
   const rows: [string, string][] = [
     ['Öffentliche IP', s.publicIP ? `${s.publicIP} (${s.country})` : 'keine Verbindung'],
     ...Object.entries(s.env),
+    ...(
+      [
+        ['Frei: Download-Ordner', s.disk?.downloads],
+        ['Frei: Datenbank', s.disk?.data],
+        ['Frei: NAS Serien', s.disk?.tv],
+        ['Frei: NAS Filme', s.disk?.movies],
+      ] as const
+    )
+      .filter(([, v]) => v)
+      .map(([k, v]) => [k, `${formatBytes(v!.free)} von ${formatBytes(v!.total)}`] as [string, string]),
   ];
   return (
     <details className="group mt-12 text-muted">

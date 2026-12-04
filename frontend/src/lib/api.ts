@@ -44,6 +44,8 @@ export interface PlexError {
 export interface Status {
   currentDownload: Download | null;
   progress: Progress | null;
+  disk: Record<'downloads' | 'data' | 'tv' | 'movies', { free: number; total: number } | null> & { minFree: number };
+  lowSpace: string | null;
   shareAvailable: boolean;
   downloadsActive: boolean;
   lastUpdate: string;

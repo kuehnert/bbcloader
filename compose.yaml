@@ -52,11 +52,14 @@ services:
       TOKEN_SECRET: ${TOKEN_SECRET:-}
       DESTINATION_TV: ${DESTINATION_TV:-/media/TV}
       DESTINATION_MOVIES: ${DESTINATION_MOVIES:-/media/Movies}
+      # Where yt-dlp saves while downloading; on the NAS, so the local disk never fills up
+      DOWNLOAD_DIR: ${DOWNLOAD_DIR:-/media/temp}
       DOWNLOAD_INTERVAL: ${DOWNLOAD_INTERVAL:-10}
       DOWNLOAD_ACTIVE: ${DOWNLOAD_ACTIVE:-true}
       REQUIRE_COUNTRY: ${REQUIRE_COUNTRY:-GB}
       YTDLP_AUTO_UPDATE: ${YTDLP_AUTO_UPDATE:-true}
       YTDLP_ARGS: ${YTDLP_ARGS:-}
+      MIN_FREE_GB: ${MIN_FREE_GB:-3}
       AVAILABLE_GROUPS: ${AVAILABLE_GROUPS:-p05pn9jr}
       PLEX_URL: ${PLEX_URL:-}
       PLEX_TOKEN: ${PLEX_TOKEN:-}

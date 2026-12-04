@@ -15,6 +15,9 @@ if (!process.env.TOKEN_SECRET) {
   process.env.TOKEN_SECRET = fs.readFileSync(secretFile, 'utf8').trim();
 }
 
+// Leftovers of downloads aborted by a stop or crash would fill the disk over time
+require('./utils/diskSpace').cleanDownloadDir();
+
 require('./db/sqlite');
 require('./models/user');
 const userRouter = require('./routers/user');

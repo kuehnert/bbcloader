@@ -51,6 +51,7 @@ function ProgressBar({ progress: p }: { progress: Progress }) {
 // Why nothing is downloading right now, in plain words
 const blocker = (s: Status) => {
   if (!s.downloadsActive) return 'Downloads sind pausiert.';
+  if (s.lowSpace) return `Speicher fast voll. ${s.lowSpace}. Downloads warten.`;
   if (!s.shareAvailable) return 'Das NAS ist nicht erreichbar. Downloads warten, bis es wieder da ist.';
   if (s.requiredCountry && !s.country) return 'Keine Internetverbindung über das VPN. Downloads warten.';
   if (s.requiredCountry && s.country && !s.requiredCountry.toUpperCase().split(',').map((c) => c.trim()).includes(s.country))

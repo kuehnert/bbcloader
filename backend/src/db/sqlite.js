@@ -5,6 +5,22 @@ const Database = require('better-sqlite3');
 const dbPath = process.env.DB_PATH || path.join(__dirname, '..', '..', 'data', 'bbcloader.db');
 fs.ensureDirSync(path.dirname(dbPath));
 
+// Explain a full disk instead of only crashing with SQLITE_FULL
+process.on('uncaughtException', (error) => {
+  if (error.code === 'SQLITE_FULL') {
+    let free = '';
+    try {
+      const s = fs.statfsSync(path.dirname(dbPath));
+      free = ` Frei: ${((s.bavail * s.bsize) / 1e6).toFixed(0)} MB von ${((s.blocks * s.bsize) / 1e9).toFixed(1)} GB.`;
+    } catch (e) { /* ignore */ }
+    console.error(`\nKEIN SPEICHERPLATZ: Die Datenbank ${dbPath} kann nicht geschrieben werden.${free}`
+      + '\nDer Datenträger hinter DATA_PATH ist voll. Liegt DOWNLOADS_PATH auf demselben Laufwerk, dort aufräumen,'
+      + '\nsonst Platz schaffen (bei Docker Desktop: Laufwerk C: bzw. die WSL-Disk).\n');
+  }
+  console.error(error);
+  process.exit(1);
+});
+
 const db = new Database(dbPath);
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
