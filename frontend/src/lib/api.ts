@@ -1,0 +1,108 @@
+import { jwtDecode } from 'jwt-decode';
+
+export interface Download {
+  _id: string;
+  bbcID: string;
+  url: string;
+  programme: string;
+  series?: number;
+  episodeNumber?: number;
+  episodeTitle?: string;
+  filename: string;
+  attempts: number;
+  year?: string;
+  tagged: boolean;
+  isFilm: boolean;
+  downloaded?: boolean;
+  downloadedAt?: string;
+  inPlex?: boolean;
+}
+
+export interface Status {
+  currentDownload: Download | null;
+  shareAvailable: boolean;
+  downloadsActive: boolean;
+  lastUpdate: string;
+  publicIP: string | null;
+  country: string | null;
+  requiredCountry: string | null;
+  plex: { configured: boolean; ok?: boolean; error?: string; films?: number; shows?: number; episodes?: number };
+  env: Record<string, string>;
+}
+
+export interface Programme {
+  id: string;
+  title: string;
+  synopsis?: string;
+  categories: string[];
+  addedOn: number;
+  inPlex?: boolean;
+}
+
+export interface User {
+  _id: string;
+  name: string;
+  email: string;
+}
+
+const TOKEN_KEY = 'token';
+
+export const getToken = () => {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (!token) return null;
+  try {
+    const { exp } = jwtDecode<{ exp?: number }>(token);
+    if (exp && exp * 1000 < Date.now()) {
+      localStorage.removeItem(TOKEN_KEY);
+      return null;
+    }
+  } catch {
+    localStorage.removeItem(TOKEN_KEY);
+    return null;
+  }
+  return token;
+};
+
+export const setToken = (token: string | null) => {
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+  window.dispatchEvent(new Event('auth-change'));
+};
+
+export class ApiError extends Error {
+  constructor(public status: number, message: string) {
+    super(message);
+  }
+}
+
+export async function api<T>(path: string, options: RequestInit & { json?: unknown } = {}): Promise<T> {
+  const { json, headers, ...rest } = options;
+  const token = getToken();
+  const res = await fetch(`/api${path}`, {
+    ...rest,
+    headers: {
+      ...(json !== undefined ? { 'Content-Type': 'application/json' } : {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...headers,
+    },
+    body: json !== undefined ? JSON.stringify(json) : rest.body,
+  });
+
+  if (res.status === 401) {
+    setToken(null);
+    throw new ApiError(401, 'Bitte neu anmelden.');
+  }
+  if (!res.ok) {
+    let message = `Fehler ${res.status}`;
+    try {
+      message = (await res.json()).error || message;
+    } catch {
+      /* no JSON body */
+    }
+    throw new ApiError(res.status, message);
+  }
+
+  const type = res.headers.get('content-type') || '';
+  if (type.includes('application/json')) return res.json();
+  return (await res.text()) as T;
+}

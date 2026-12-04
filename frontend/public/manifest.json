@@ -1,15 +1,9 @@
 {
-  "short_name": "React App",
-  "name": "Create React App Sample",
-  "icons": [
-    {
-      "src": "BBCWorldService.png",
-      "sizes": "64x64",
-      "type": "image/png"
-    }
-  ],
+  "short_name": "BBC-Loader",
+  "name": "BBC-Loader",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }],
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#0b1f5c",
+  "background_color": "#0b1f5c"
 }

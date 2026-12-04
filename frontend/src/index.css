@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import '@fontsource/vt323/400.css';
+
+/* Palette borrowed from teletext: broadcast blue, signal yellow, cyan */
+@theme {
+  --color-night: #071442;
+  --color-ink: #0b1f5c;
+  --color-panel: #13296f;
+  --color-line: #2a4290;
+  --color-paper: #f3f5ff;
+  --color-muted: #a9b6e6;
+  --color-signal: #ffd60a;
+  --color-cyan: #3dd9eb;
+  --color-alarm: #ff5a5f;
+  --color-ok: #44d784;
+
+  --font-sans: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-teletext: 'VT323', ui-monospace, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-ink font-sans text-paper antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-signal;
+  }
+  a {
+    @apply text-cyan underline-offset-4 hover:underline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the blinking cursor of the "now downloading" strip */
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}

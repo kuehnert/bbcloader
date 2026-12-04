@@ -1,0 +1,118 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { api, type Download, type Programme, type Status } from './api';
+
+export const useStatus = () =>
+  useQuery({ queryKey: ['status'], queryFn: () => api<Status>('/status'), refetchInterval: 5000 });
+
+export const useQueue = () =>
+  useQuery({ queryKey: ['queue'], queryFn: () => api<Download[]>('/downloads'), refetchInterval: 10000 });
+
+export const useFinished = () => useQuery({ queryKey: ['finished'], queryFn: () => api<Download[]>('/finished') });
+
+export const useAvailable = () => useQuery({ queryKey: ['available'], queryFn: () => api<Programme[]>('/available') });
+
+const useInvalidate = () => {
+  const qc = useQueryClient();
+  return () => {
+    qc.invalidateQueries({ queryKey: ['queue'] });
+    qc.invalidateQueries({ queryKey: ['status'] });
+    qc.invalidateQueries({ queryKey: ['finished'] });
+  };
+};
+
+const onError = (error: Error) => toast.error(error.message);
+
+interface AddResult {
+  downloads: Download[];
+  errors: { code: string | number; item?: string }[];
+}
+
+export const useAddDownload = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (url: string) => api<AddResult>('/downloads', { method: 'POST', json: { url } }),
+    onSuccess: ({ downloads, errors }) => {
+      invalidate();
+      const inPlex = errors.filter((e) => e.code === 'IN_PLEX').length;
+      const duplicate = errors.filter((e) => e.code === 11000).length;
+      const unknown = errors.length - inPlex - duplicate;
+
+      if (downloads.length === 1) toast.success(`„${downloads[0].filename}“ steht in der Warteschlange.`);
+      if (downloads.length > 1) toast.success(`${downloads.length} Folgen stehen in der Warteschlange.`);
+      if (inPlex) toast.info(`${inPlex} ${inPlex === 1 ? 'Video ist' : 'Videos sind'} schon in Plex und ${inPlex === 1 ? 'wurde' : 'wurden'} übersprungen.`);
+      if (duplicate) toast.info(`${duplicate} ${duplicate === 1 ? 'Video war' : 'Videos waren'} schon in der Liste.`);
+      if (unknown) toast.error('Mit diesem Link kann der BBC-Loader nichts anfangen. Erwartet wird ein iPlayer-Link auf eine Folge, einen Film oder eine Serie.');
+      if (!downloads.length && !errors.length) toast.info('Unter diesem Link wurden keine Folgen gefunden.');
+    },
+    onError,
+  });
+};
+
+export const useUpdateDownload = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (d: Partial<Download> & { bbcID: string }) => api<Download>(`/downloads/${d.bbcID}`, { method: 'PATCH', json: d }),
+    onSuccess: (d) => {
+      invalidate();
+      toast.success(`„${d.filename}“ gespeichert.`);
+    },
+    onError,
+  });
+};
+
+export const useDeleteDownload = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (bbcID: string) => api<Download>(`/downloads/${bbcID}`, { method: 'DELETE' }),
+    onSuccess: (d) => {
+      invalidate();
+      toast.success(`„${d.filename || d.programme}“ entfernt.`);
+    },
+    onError,
+  });
+};
+
+export const useClearDownloads = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (all: boolean) => api(`/downloads${all ? '?all=true' : ''}`, { method: 'DELETE' }),
+    onSuccess: (_, all) => {
+      invalidate();
+      toast.success(all ? 'Warteschlange und Verlauf geleert.' : 'Warteschlange geleert.');
+    },
+    onError,
+  });
+};
+
+export const useToggleDownloads = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: () => api<boolean>('/toggleDownloads', { method: 'POST' }),
+    onSuccess: (active) => {
+      invalidate();
+      toast.success(active ? 'Downloads laufen wieder.' : 'Downloads pausiert.');
+    },
+    onError,
+  });
+};
+
+export const useRefreshAvailable = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<Programme[]>('/available/refresh', { method: 'POST' }),
+    onSuccess: (list) => {
+      qc.setQueryData(['available'], list);
+      toast.success('Liste von der BBC aktualisiert.');
+    },
+    onError,
+  });
+};
+
+export const downloadQueueTxt = async () => {
+  const txt = await api<string>('/downloads.txt');
+  const href = URL.createObjectURL(new Blob([txt], { type: 'text/plain' }));
+  const a = Object.assign(document.createElement('a'), { href, download: 'downloads.txt' });
+  a.click();
+  URL.revokeObjectURL(href);
+};
