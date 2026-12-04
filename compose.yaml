@@ -15,7 +15,7 @@ services:
       # Web UI of bbcloader (it shares this container's network)
       - "${HTTP_PORT:-5000}:5000"
     volumes:
-      - ${GLUETUN_PATH:-./gluetun}:/gluetun
+      - ${GLUETUN_PATH:-gluetun}:/gluetun
     environment:
       TZ: ${TZ:-Europe/Berlin}
       VPN_SERVICE_PROVIDER: ${VPN_SERVICE_PROVIDER:-protonvpn}
@@ -70,14 +70,19 @@ services:
       MEDIA_PATH: ${MEDIA_PATH:-}
     volumes:
       # SQLite database + generated token secret
-      - ${DATA_PATH:-./data}:/data
+      - ${DATA_PATH:-data}:/data
       # Local scratch dir for running downloads (files are moved to the NAS when complete)
-      - ${DOWNLOADS_PATH:-./downloads}:/downloads
+      - ${DOWNLOADS_PATH:-downloads}:/downloads
       # Samba share on the NAS: either mounted by Docker (volume "nas" below) or,
       # if MEDIA_PATH is set, a folder where the host has already mounted the share
       - ${MEDIA_PATH:-nas}:/media
 
 volumes:
+  # Named volumes by default: with Docker Desktop/Dockhand, relative paths like ./data end up
+  # on the small system disk of the Docker VM. Set DATA_PATH etc. to an absolute path to use a host folder.
+  data:
+  downloads:
+  gluetun:
   nas:
     driver: local
     driver_opts:
