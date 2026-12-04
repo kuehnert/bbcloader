@@ -3,7 +3,12 @@ import { toast } from 'sonner';
 import { api, type Download, type Programme, type Status } from './api';
 
 export const useStatus = () =>
-  useQuery({ queryKey: ['status'], queryFn: () => api<Status>('/status'), refetchInterval: 5000 });
+  useQuery({
+    queryKey: ['status'],
+    queryFn: () => api<Status>('/status'),
+    // faster while a download runs, so the progress bar moves
+    refetchInterval: (query) => (query.state.data?.currentDownload ? 2000 : 5000),
+  });
 
 export const useQueue = () =>
   useQuery({ queryKey: ['queue'], queryFn: () => api<Download[]>('/downloads'), refetchInterval: 10000 });
@@ -115,4 +120,17 @@ export const downloadQueueTxt = async () => {
   const a = Object.assign(document.createElement('a'), { href, download: 'downloads.txt' });
   a.click();
   URL.revokeObjectURL(href);
+};
+
+export const useRefreshPlex = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<Status['plex']>('/plex/refresh', { method: 'POST' }),
+    onSuccess: (plex) => {
+      qc.invalidateQueries({ queryKey: ['status'] });
+      if (plex.ok) toast.success(`Plex geladen: ${plex.films} Filme, ${plex.shows} Serien.`);
+      else toast.error(`Plex: ${plex.error?.message || 'unbekannter Fehler'}`);
+    },
+    onError,
+  });
 };

@@ -63,6 +63,12 @@ const columns = db.prepare('PRAGMA table_info(downloads)').all().map((c) => c.na
 if (!columns.includes('inPlex')) {
   db.exec('ALTER TABLE downloads ADD COLUMN inPlex INTEGER NOT NULL DEFAULT 0');
 }
+if (!columns.includes('fileSize')) {
+  db.exec('ALTER TABLE downloads ADD COLUMN fileSize INTEGER');
+}
+for (const column of ['lastError', 'lastErrorHint', 'lastErrorLog', 'lastErrorAt']) {
+  if (!columns.includes(column)) db.exec(`ALTER TABLE downloads ADD COLUMN ${column} TEXT`);
+}
 
 console.log(`SQLite database: ${dbPath}`);
 

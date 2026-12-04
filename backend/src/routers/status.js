@@ -6,12 +6,14 @@ const { shareAvailable, getEnv } = require('../utils/shareAvailable');
 const debug = require('../utils/debug');
 const { checkPublicIP } = require('../utils/publicIP');
 const plex = require('../utils/plex');
+const progress = require('../utils/progress');
 
 // FETCH STATUS
 router.get('/status', auth, async (req, res) => {
   const { ip, country } = await checkPublicIP();
   const payload = {
     currentDownload: global.currentDownload,
+    progress: global.currentDownload ? progress.get() : null,
     shareAvailable: shareAvailable(),
     lastUpdate: new Date(),
     downloadsActive: global.downloadsActive,
@@ -24,6 +26,11 @@ router.get('/status', auth, async (req, res) => {
 
   debug(payload);
   res.send(payload);
+});
+
+router.post('/plex/refresh', auth, async (req, res) => {
+  await plex.refresh(true);
+  res.send(plex.status());
 });
 
 router.post('/toggleDownloads', auth, (req, res) => {

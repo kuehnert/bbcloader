@@ -17,14 +17,63 @@ const normalize = (title = '') => String(title)
 
 const configured = () => !!(process.env.PLEX_URL && process.env.PLEX_TOKEN);
 
+const baseUrl = () => (process.env.PLEX_URL || '').replace(/\/$/, '');
+
+const NETWORK_HINT = 'Läuft der Container im VPN, muss das Heimnetz in LAN_SUBNETS stehen '
+  + '(wird zu FIREWALL_OUTBOUND_SUBNETS im vpn-Dienst). Läuft Plex auf demselben Windows-PC, '
+  + 'muss die Windows-Firewall Port 32400 aus dem Netz zulassen.';
+
+// Turns Node's terse "fetch failed" into something actionable
+const describe = (error, path) => {
+  const cause = error.cause || {};
+  const code = error.name === 'TimeoutError' ? 'TIMEOUT' : cause.code || null;
+  const where = `${baseUrl()}${path}`;
+  const known = {
+    ECONNREFUSED: ['Verbindung abgelehnt', 'Der Rechner ist erreichbar, aber auf dem Port lauscht nichts. Läuft Plex, stimmt der Port (32400)?'],
+    ENOTFOUND: ['Rechnername unbekannt', 'Der Name in PLEX_URL lässt sich nicht auflösen. Besser die IP-Adresse eintragen.'],
+    EAI_AGAIN: ['DNS-Fehler', 'Der Name in PLEX_URL lässt sich gerade nicht auflösen. Besser die IP-Adresse eintragen.'],
+    EHOSTUNREACH: ['Rechner nicht erreichbar', NETWORK_HINT],
+    ENETUNREACH: ['Netz nicht erreichbar', NETWORK_HINT],
+    ETIMEDOUT: ['Zeitüberschreitung', NETWORK_HINT],
+    UND_ERR_CONNECT_TIMEOUT: ['Zeitüberschreitung beim Verbinden', NETWORK_HINT],
+    TIMEOUT: ['Plex antwortet nicht rechtzeitig', NETWORK_HINT],
+    ECONNRESET: ['Verbindung abgebrochen', 'Plex hat die Verbindung geschlossen. Eventuell https statt http in PLEX_URL verwenden (oder umgekehrt).'],
+    UND_ERR_SOCKET: ['Verbindung abgebrochen', 'Plex hat die Verbindung geschlossen. Eventuell https statt http in PLEX_URL verwenden (oder umgekehrt).'],
+  };
+  const [message, hint] = known[code] || [error.message, cause.message && cause.message !== error.message ? cause.message : null];
+  return { message, code, hint, url: where };
+};
+
+class PlexError extends Error {
+  constructor({ message, code, hint, url }) {
+    super(message);
+    Object.assign(this, { code, hint, url });
+  }
+}
+
 const plexGet = async (path) => {
-  const url = `${process.env.PLEX_URL.replace(/\/$/, '')}${path}`;
-  const res = await fetch(url, {
-    headers: { Accept: 'application/json', 'X-Plex-Token': process.env.PLEX_TOKEN },
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!res.ok) throw new Error(`Plex ${path}: HTTP ${res.status}`);
-  return (await res.json()).MediaContainer || {};
+  let res;
+  try {
+    res = await fetch(`${baseUrl()}${path}`, {
+      headers: { Accept: 'application/json', 'X-Plex-Token': process.env.PLEX_TOKEN },
+      signal: AbortSignal.timeout(path === '/library/sections' ? 15000 : 120000),
+    });
+  } catch (error) {
+    throw new PlexError(describe(error, path));
+  }
+  if (!res.ok) {
+    const hints = {
+      401: ['Token ungültig (HTTP 401)', 'PLEX_TOKEN prüfen: in Plex Web bei einem Titel „Informationen abrufen“ → „XML anzeigen“, der Wert hinter X-Plex-Token= in der Adresse.'],
+      403: ['Zugriff verweigert (HTTP 403)', 'Das Token gehört zu einem Konto ohne Zugriff auf diesen Server.'],
+    };
+    const [message, hint] = hints[res.status] || [`HTTP ${res.status} ${res.statusText}`, null];
+    throw new PlexError({ message, code: `HTTP_${res.status}`, hint, url: `${baseUrl()}${path}` });
+  }
+  try {
+    return (await res.json()).MediaContainer || {};
+  } catch (error) {
+    throw new PlexError({ message: 'Antwort ist kein JSON', code: 'BAD_RESPONSE', hint: 'Zeigt PLEX_URL wirklich auf den Plex-Server (Port 32400)?', url: `${baseUrl()}${path}` });
+  }
 };
 
 const load = async () => {
@@ -67,9 +116,10 @@ const refresh = async (force = false) => {
       cache = { ...data, loadedAt: Date.now(), error: null, loading: null };
       console.log(`Plex library loaded: ${data.movies.size} films, ${data.shows.size} shows, ${data.episodes.size} episodes`);
     } catch (error) {
-      console.error('Error loading Plex library:', error.message);
+      const details = { message: error.message, code: error.code || null, hint: error.hint || null, url: error.url || baseUrl(), at: Date.now() };
+      console.error(`Error loading Plex library: ${details.message} [${details.code}] ${details.url}${details.hint ? ` (${details.hint})` : ''}`);
       // keep the last known library, retry next time
-      cache = { ...cache, loadedAt: cache.loadedAt, error: error.message, loading: null };
+      cache = { ...cache, loadedAt: cache.loadedAt, error: details, loading: null };
     }
     return cache;
   })();
@@ -105,6 +155,7 @@ const status = () => {
   return {
     configured: true,
     ok: !cache.error && cache.loadedAt > 0,
+    url: baseUrl(),
     error: cache.error,
     loadedAt: cache.loadedAt || null,
     films: cache.movies.size,

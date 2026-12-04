@@ -3,20 +3,64 @@ const path = require('path');
 const { spawn } = require('child_process');
 const moveVideo = require('./moveVideo');
 const ttml2ass = require('./ttml2ass');
+const progress = require('./progress');
 
 const runYtDlp = (args) => new Promise((resolve, reject) => {
   const bin = process.env.YTDLP_BIN || 'yt-dlp';
   console.log(`Download started: ${bin} ${args.join(' ')}`);
-  const child = spawn(bin, args, { stdio: ['ignore', 'inherit', 'pipe'] });
-  let stderr = '';
-  child.stderr.on('data', (chunk) => {
-    stderr += chunk;
-    process.stderr.write(chunk);
+  const child = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
+
+  // the last lines of output (without progress), saved with the download if it fails
+  const tail = [];
+  const remember = (line) => {
+    tail.push(line.length > 500 ? `${line.slice(0, 500)}…` : line);
+    if (tail.length > 40) tail.shift();
+  };
+
+  // stdout: progress lines go to the UI, everything else to the log
+  let buffer = '';
+  let lastLogged = 0;
+  child.stdout.on('data', (chunk) => {
+    buffer += chunk;
+    const lines = buffer.split(/\r?\n/);
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (line.startsWith('BBCPROG|')) {
+        progress.ytdlpLine(line);
+        const p = progress.get();
+        if (p && Date.now() - lastLogged > 30000) {
+          lastLogged = Date.now();
+          console.log(`Progress: ${p.percent != null ? p.percent.toFixed(1) : '?'} % of ${p.totalBytes ? (p.totalBytes / 1e6).toFixed(0) : '?'} MB`);
+        }
+      } else if (line.trim()) {
+        if (/^\[(Merger|FixupM3u8|VideoConvertor|VideoRemuxer)\]/.test(line)) progress.phase('merge');
+        remember(line);
+        console.log(line);
+      }
+    }
   });
-  child.on('error', reject);
-  child.on('close', (code) => {
-    if (code === 0) resolve();
-    else reject(new Error(`yt-dlp exited with code ${code}: ${stderr.trim().split('\n').pop() || ''}`));
+
+  let errBuffer = '';
+  child.stderr.on('data', (chunk) => {
+    process.stderr.write(chunk);
+    errBuffer += chunk;
+    const lines = errBuffer.split(/\r?\n/);
+    errBuffer = lines.pop();
+    lines.filter((l) => l.trim()).forEach(remember);
+  });
+  child.on('error', (error) => {
+    error.message = `yt-dlp konnte nicht gestartet werden: ${error.message}`;
+    reject(error);
+  });
+  child.on('close', (code, signal) => {
+    if (errBuffer.trim()) remember(errBuffer);
+    if (code === 0) return resolve();
+    // yt-dlp's own "ERROR: ..." line says most, otherwise the last line of output
+    const errorLine = [...tail].reverse().find((l) => /^ERROR:/.test(l)) || tail[tail.length - 1] || '';
+    const how = signal ? `wurde beendet (${signal})` : `ist mit Code ${code} abgebrochen`;
+    const error = new Error(`yt-dlp ${how}${errorLine ? `: ${errorLine.replace(/^ERROR:\s*/, '')}` : ''}`);
+    error.log = tail;
+    reject(error);
   });
 });
 
@@ -26,7 +70,8 @@ const downloadVideo = async (video) => {
   const extraArgs = (process.env.YTDLP_ARGS || '').split(' ').filter(Boolean);
 
   await runYtDlp([
-    '--no-progress',
+    '--newline',
+    '--progress-template', progress.PROGRESS_TEMPLATE,
     '--no-playlist',
     '--sub-langs', 'en',
     '--write-subs',
@@ -44,8 +89,13 @@ const downloadVideo = async (video) => {
     console.log(`'${video.filename}' already exists on the share, saving as '${targetName}'`);
   }
 
-  console.log('Moving video...');
-  await moveVideo(DOWNLOAD_DIR, finalDestination, video.filename, 'mp4', targetName);
+  const videoFile = path.join(DOWNLOAD_DIR, `${video.filename}.mp4`);
+  const { size: fileSize } = await fs.stat(videoFile);
+  progress.phase('move', { downloadedBytes: 0, totalBytes: fileSize });
+
+  console.log(`Moving video (${(fileSize / 1e6).toFixed(0)} MB)...`);
+  const startedAt = Date.now();
+  await moveVideo(DOWNLOAD_DIR, finalDestination, video.filename, 'mp4', targetName, (copied, total) => progress.copy(copied, total, startedAt));
 
   // Convert TTML subtitles to ASS, then move all subtitle files
   const subFile = path.join(DOWNLOAD_DIR, `${video.filename}.en.ttml`);
@@ -66,6 +116,7 @@ const downloadVideo = async (video) => {
   }
 
   console.log(`DOWNLOADED ${video.url} -> ${path.join(finalDestination, targetName)}`);
+  return { fileSize, path: path.join(finalDestination, `${targetName}.mp4`) };
 };
 
 module.exports = downloadVideo;

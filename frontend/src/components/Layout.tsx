@@ -48,7 +48,7 @@ export function StatusIndicators() {
         <Indicator
           ok={s.plex.ok}
           label="Plex"
-          title={s.plex.ok ? `${s.plex.films} Filme, ${s.plex.shows} Serien in Plex` : s.plex.error || 'Plex wird geladen'}
+          title={s.plex.ok ? `${s.plex.films} Filme, ${s.plex.shows} Serien in Plex` : s.plex.error ? `Plex: ${s.plex.error.message}. Details unter Warteschlange, Technische Details.` : 'Plex wird geladen'}
         />
       )}
     </div>

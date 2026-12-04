@@ -25,6 +25,7 @@ const fetchAvailable = require('./utils/fetchAvailable');
 const plex = require('./utils/plex');
 const log = require('./middleware/log');
 const startNextDownload = require('./utils/startDownload');
+require('./utils/downloadError').recoverInterrupted();
 
 const app = express();
 const port = process.env.PORT || 5000;

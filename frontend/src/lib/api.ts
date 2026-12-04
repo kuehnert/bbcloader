@@ -16,17 +16,41 @@ export interface Download {
   downloaded?: boolean;
   downloadedAt?: string;
   inPlex?: boolean;
+  fileSize?: number;
+  lastError?: string;
+  lastErrorHint?: string;
+  lastErrorLog?: string;
+  lastErrorAt?: string;
+}
+
+export interface Progress {
+  phase: 'download' | 'merge' | 'move';
+  stream: 'video' | 'audio' | null;
+  downloadedBytes: number;
+  totalBytes: number | null;
+  percent: number | null;
+  speed: number | null;
+  eta: number | null;
+}
+
+export interface PlexError {
+  message: string;
+  code: string | null;
+  hint: string | null;
+  url: string;
+  at: number;
 }
 
 export interface Status {
   currentDownload: Download | null;
+  progress: Progress | null;
   shareAvailable: boolean;
   downloadsActive: boolean;
   lastUpdate: string;
   publicIP: string | null;
   country: string | null;
   requiredCountry: string | null;
-  plex: { configured: boolean; ok?: boolean; error?: string; films?: number; shows?: number; episodes?: number };
+  plex: { configured: boolean; ok?: boolean; url?: string; error?: PlexError | null; loadedAt?: number | null; films?: number; shows?: number; episodes?: number };
   env: Record<string, string>;
 }
 
