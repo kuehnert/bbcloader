@@ -59,13 +59,14 @@ services:
       - ${DATA_PATH:-./data}:/data
       # Local scratch dir for running downloads (files are moved to the NAS when complete)
       - ${DOWNLOADS_PATH:-./downloads}:/downloads
-      # Samba share on the NAS (see volume definition below)
-      - nas:/media
+      # Samba share on the NAS: either mounted by Docker (volume "nas" below) or,
+      # if MEDIA_PATH is set, a folder where the host has already mounted the share
+      - ${MEDIA_PATH:-nas}:/media
 
 volumes:
   nas:
     driver: local
     driver_opts:
       type: cifs
-      device: "//${NAS_HOST:?NAS_HOST is required}/${NAS_SHARE:?NAS_SHARE is required}"
-      o: "addr=${NAS_HOST},username=${NAS_USER},password=${NAS_PASSWORD},vers=${NAS_SMB_VERSION:-3.0},uid=0,gid=0,file_mode=0664,dir_mode=0775"
+      device: "//${NAS_HOST:-nas.invalid}/${NAS_SHARE:-share}"
+      o: "addr=${NAS_HOST:-127.0.0.1},username=${NAS_USER:-guest},password=${NAS_PASSWORD:-},vers=${NAS_SMB_VERSION:-3.0},uid=0,gid=0,file_mode=0664,dir_mode=0775${NAS_MOUNT_OPTIONS:-}"

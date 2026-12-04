@@ -120,9 +120,23 @@ Docker legt das Volume nur einmal an. Wenn du die NAS-Zugangsdaten später ände
 docker compose down && docker volume rm bbcloader_nas && docker compose up -d
 ```
 
-Ist das Share schon auf dem Host eingebunden (z. B. per `/etc/fstab` unter `/mnt/nas`), kannst du
-stattdessen in `compose.yaml` `- nas:/media` durch `- /mnt/nas/Videos:/media` ersetzen und
-den `volumes:`-Block unten entfernen.
+Ist das Share schon auf dem Host eingebunden (z. B. per `/etc/fstab` unter `/mnt/video`), einfach
+`MEDIA_PATH=/mnt/video` setzen. Dann wird dieser Ordner verwendet und `NAS_*` ignoriert.
+
+#### Fehler „failed to mount local volume … resource temporarily unavailable“
+
+Docker konnte das Share nicht einbinden. Den genauen Grund zeigt ein Testmount auf dem Host:
+
+```bash
+sudo mkdir -p /mnt/test
+sudo mount -t cifs //192.168.168.2/Video /mnt/test -o username=plex,vers=3.0
+sudo dmesg | tail -20
+```
+
+Häufige Ursachen: Das NAS spricht kein SMB 3.0 (dann `vers=2.1`, `2.0` oder `1.0` probieren und
+den funktionierenden Wert als `NAS_SMB_VERSION` eintragen), falscher Freigabename, falsche
+Zugangsdaten oder `cifs-utils` fehlt. Nach jeder Änderung das alte Volume löschen, sonst nutzt
+Docker die alten Optionen weiter: `docker volume rm bbcloader_nas`.
 
 ### Hinweise
 
