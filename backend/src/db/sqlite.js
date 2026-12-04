@@ -42,6 +42,19 @@ db.exec(`
     year          TEXT
   );
 
+  CREATE TABLE IF NOT EXISTS available (
+    id         TEXT PRIMARY KEY,
+    title      TEXT NOT NULL,
+    synopsis   TEXT,
+    categories TEXT NOT NULL DEFAULT '[]',
+    addedOn    INTEGER NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS settings (
+    key   TEXT PRIMARY KEY,
+    value TEXT
+  );
+
   CREATE INDEX IF NOT EXISTS downloads_queue ON downloads (downloaded, tagged, orderIndex);
 `);
 

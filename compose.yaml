@@ -55,6 +55,7 @@ services:
       REQUIRE_COUNTRY: ${REQUIRE_COUNTRY:-GB}
       YTDLP_AUTO_UPDATE: ${YTDLP_AUTO_UPDATE:-true}
       YTDLP_ARGS: ${YTDLP_ARGS:-}
+      AVAILABLE_GROUPS: ${AVAILABLE_GROUPS:-p05pn9jr}
       DEBUG: ${DEBUG:-false}
     volumes:
       # SQLite database + generated token secret

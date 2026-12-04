@@ -20,6 +20,8 @@ require('./models/user');
 const userRouter = require('./routers/user');
 const downloadRouter = require('./routers/download');
 const statusRouter = require('./routers/status');
+const availableRouter = require('./routers/available');
+const fetchAvailable = require('./utils/fetchAvailable');
 const log = require('./middleware/log');
 const startNextDownload = require('./utils/startDownload');
 
@@ -40,6 +42,7 @@ api.use(log);
 api.use(userRouter);
 api.use(downloadRouter);
 api.use(statusRouter);
+api.use(availableRouter);
 api.get('/health', (_, res) => res.send({ ok: true }));
 app.use('/api', api);
 app.use('/api', (_, res) => res.sendStatus(404));
@@ -60,3 +63,7 @@ app.listen(port, () => {
 console.log(`Checking for downloads every ${global.downloadInterval / 1000 / 60} minutes.`);
 setInterval(startNextDownload, global.downloadInterval);
 startNextDownload();
+
+// Update the list of available programmes once a day
+setInterval(fetchAvailable, 60 * 60 * 1000);
+fetchAvailable();
