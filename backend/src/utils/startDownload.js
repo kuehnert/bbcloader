@@ -1,6 +1,7 @@
 const Download = require('../models/download');
 const downloadVideo = require('./downloadVideo');
 const { shareAvailable } = require('./shareAvailable');
+const { countryOk, checkPublicIP } = require('./publicIP');
 
 // Starts the next queued download, unless one is already running.
 const startDownload = async () => {
@@ -19,6 +20,15 @@ const startDownload = async () => {
   const video = Download.findNextDownload();
   if (video == null) {
     return console.log('No download in list');
+  }
+
+  if (!(await countryOk())) {
+    const { ip, country, error } = await checkPublicIP();
+    return console.error(`VPN check failed (required ${process.env.REQUIRE_COUNTRY}, got ${country || 'none'}, IP ${ip || '-'}${error ? `, ${error}` : ''}). Skipping downloads.`);
+  }
+
+  if (global.currentDownload != null) {
+    return console.log('Download in progress. Skipping.');
   }
 
   video.attempts += 1;

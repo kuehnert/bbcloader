@@ -4,15 +4,20 @@ const auth = require('../middleware/auth');
 const startDownload = require('../utils/startDownload');
 const { shareAvailable, getEnv } = require('../utils/shareAvailable');
 const debug = require('../utils/debug');
+const { checkPublicIP } = require('../utils/publicIP');
 
 // FETCH STATUS
-router.get('/status', auth, (req, res) => {
+router.get('/status', auth, async (req, res) => {
+  const { ip, country } = await checkPublicIP();
   const payload = {
     currentDownload: global.currentDownload,
     shareAvailable: shareAvailable(),
     lastUpdate: new Date(),
     downloadsActive: global.downloadsActive,
     env: getEnv(),
+    publicIP: ip,
+    country,
+    requiredCountry: process.env.REQUIRE_COUNTRY || null,
   };
 
   debug(payload);

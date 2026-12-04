@@ -1,12 +1,42 @@
 services:
+  # Own VPN connection for the BBC-Loader (UK exit, kill switch included).
+  # Supported providers and settings: https://github.com/qdm12/gluetun-wiki
+  vpn:
+    image: qmcgaw/gluetun:v3
+    container_name: bbcloader-vpn
+    restart: unless-stopped
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    ports:
+      # Web UI of bbcloader (it shares this container's network)
+      - "${HTTP_PORT:-5000}:5000"
+    volumes:
+      - ./gluetun:/gluetun
+    environment:
+      - TZ=${TZ:-Europe/Berlin}
+      - VPN_SERVICE_PROVIDER=${VPN_SERVICE_PROVIDER}
+      - VPN_TYPE=${VPN_TYPE:-openvpn}
+      - OPENVPN_USER=${OPENVPN_USER:-}
+      - OPENVPN_PASSWORD=${OPENVPN_PASSWORD:-}
+      - WIREGUARD_PRIVATE_KEY=${WIREGUARD_PRIVATE_KEY:-}
+      - WIREGUARD_ADDRESSES=${WIREGUARD_ADDRESSES:-}
+      - SERVER_COUNTRIES=${VPN_SERVER_COUNTRIES:-United Kingdom}
+      - SERVER_CITIES=${VPN_SERVER_CITIES:-}
+
   bbcloader:
     build: .
     image: bbcloader:latest
     container_name: bbcloader
     restart: unless-stopped
     env_file: .env
-    ports:
-      - "${HTTP_PORT:-5000}:5000"
+    # All internet traffic goes through the VPN container.
+    # The NAS share is mounted by the Docker host, so it does not go through the VPN.
+    network_mode: "service:vpn"
+    depends_on:
+      vpn:
+        condition: service_healthy
     volumes:
       # SQLite database + generated token secret
       - ./data:/data

@@ -2,7 +2,7 @@ const fs = require('fs-extra');
 const _ = require('lodash');
 
 function getEnv() {
-  return _.pick(process.env, 'NODE_ENV', 'DOWNLOAD_DIR', 'DESTINATION_TV', 'DESTINATION_MOVIES');
+  return _.pick(process.env, 'NODE_ENV', 'DOWNLOAD_DIR', 'DESTINATION_TV', 'DESTINATION_MOVIES', 'REQUIRE_COUNTRY');
 }
 
 const writable = (dir) => {

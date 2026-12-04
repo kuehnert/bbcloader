@@ -10,6 +10,9 @@ export interface Status {
   currentDownload?: Download;
   shareAvailable?: boolean;
   lastUpdate?: Date;
+  publicIP?: string;
+  country?: string;
+  requiredCountry?: string;
   debug: boolean;
   env: { [key: string]: string };
 }
@@ -29,6 +32,9 @@ export const statusSlice = createSlice({
       state.env = action.payload.env;
       state.lastUpdate = action.payload.lastUpdate;
       state.shareAvailable = action.payload.shareAvailable;
+      state.publicIP = action.payload.publicIP;
+      state.country = action.payload.country;
+      state.requiredCountry = action.payload.requiredCountry;
     },
     toggleDownloadsSuccess(state, action: PayloadAction<boolean>) {
       state.downloadsActive = action.payload;

@@ -9,14 +9,39 @@ Frontend (React/Vite) und Backend (Node/Express, SQLite) laufen zusammen in **ei
 ## Deployment auf dem Nipogi
 
 Voraussetzungen auf dem Nipogi: Docker mit Compose-Plugin und `cifs-utils`
-(`sudo apt install cifs-utils`). Der Nipogi muss das NAS erreichen können. Für iPlayer braucht
-der Download-Traffic eine britische IP, d. h. er muss über das VPN laufen.
+(`sudo apt install cifs-utils`). Der Nipogi muss das NAS erreichen können.
+
+### VPN
+
+iPlayer funktioniert nur mit britischer IP. Deshalb läuft neben dem BBC-Loader ein eigener
+VPN-Container ([gluetun](https://github.com/qdm12/gluetun-wiki)). Der BBC-Loader hängt in dessen
+Netzwerk (`network_mode: service:vpn`): sein gesamter Internetverkehr geht durch das VPN, der Rest
+des Nipogi nicht. Fällt das VPN aus, blockiert gluetun jeden Verkehr (Kill-Switch).
+Das NAS wird vom Docker-Host eingebunden und läuft deshalb nicht über das VPN.
+
+In der `.env` den Anbieter eintragen (`VPN_SERVICE_PROVIDER`, `VPN_TYPE` und die Zugangsdaten).
+Welche Werte dein Anbieter braucht, steht im gluetun-Wiki unter „Providers“. Bei den meisten
+Anbietern (z. B. NordVPN, Surfshark) sind die OpenVPN-Zugangsdaten **nicht** dein normales Login,
+sondern eigene „Service Credentials“ aus dem Kundenbereich.
+
+Mit `REQUIRE_COUNTRY=GB` startet der BBC-Loader Downloads nur, wenn die öffentliche IP wirklich in
+Großbritannien liegt. Die Status-Kachel „VPN / Public IP“ zeigt Land und IP an.
+
+Prüfen von Hand:
+
+```bash
+docker compose logs vpn | tail -20
+docker exec bbcloader curl -s https://ipinfo.io/json
+```
+
+Hinweis: Wird der VPN-Container neu erstellt (z. B. nach einem Update), muss der BBC-Loader mit
+neu gestartet werden: `docker compose up -d --force-recreate`.
 
 ```bash
 git clone https://github.com/kuehnert/bbcloader.git
 cd bbcloader
 cp .env.example .env
-nano .env          # Admin-Zugang, NAS_HOST, NAS_SHARE, NAS_USER, NAS_PASSWORD
+nano .env          # Admin-Zugang, VPN-Anbieter + Zugangsdaten, NAS_HOST, NAS_SHARE, NAS_USER, NAS_PASSWORD
 docker compose up -d --build
 ```
 

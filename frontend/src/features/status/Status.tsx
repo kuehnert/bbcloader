@@ -7,7 +7,7 @@ import { fetchStatus } from './statusSlice';
 
 const Status: React.FC = () => {
   const dispatch = useDispatch();
-  const { downloadsActive, shareAvailable, currentDownload, lastUpdate } =
+  const { downloadsActive, shareAvailable, currentDownload, lastUpdate, publicIP, country, requiredCountry } =
     useSelector((state: RootState) => state.status);
 
   useEffect(() => {
@@ -24,6 +24,11 @@ const Status: React.FC = () => {
         content={downloadsActive ? '✔' : '❌'}
       />
       <StatusCard title='Share Online' content={shareAvailable ? '✔' : '❌'} />
+      <StatusCard
+        title='VPN / Public IP'
+        condition={!!country && (!requiredCountry || country === requiredCountry)}
+        content={country ? `${country} (${publicIP})` : 'offline'}
+      />
       <StatusCard
         title='Last Update'
         content={lastUpdate ? formatDate(lastUpdate, 'time') : ''}
