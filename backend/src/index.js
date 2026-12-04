@@ -15,9 +15,6 @@ if (!process.env.TOKEN_SECRET) {
   process.env.TOKEN_SECRET = fs.readFileSync(secretFile, 'utf8').trim();
 }
 
-// Leftovers of downloads aborted by a stop or crash would fill the disk over time
-require('./utils/diskSpace').cleanDownloadDir();
-
 require('./db/sqlite');
 require('./models/user');
 const userRouter = require('./routers/user');
@@ -28,7 +25,12 @@ const fetchAvailable = require('./utils/fetchAvailable');
 const plex = require('./utils/plex');
 const log = require('./middleware/log');
 const startNextDownload = require('./utils/startDownload');
-require('./utils/downloadError').recoverInterrupted();
+// A download cut off by a stop or redeploy keeps its partial files, so yt-dlp can resume it;
+// other leftovers would only fill the disk
+{
+  const interrupted = require('./utils/downloadError').recoverInterrupted();
+  require('./utils/diskSpace').cleanDownloadDir(interrupted && interrupted.filename, require('./models/download').allFilenames());
+}
 
 const app = express();
 const port = process.env.PORT || 5000;
