@@ -139,6 +139,22 @@ den funktionierenden Wert als `NAS_SMB_VERSION` eintragen), falscher Freigabenam
 Zugangsdaten oder `cifs-utils` fehlt. Nach jeder Änderung das alte Volume löschen, sonst nutzt
 Docker die alten Optionen weiter: `docker volume rm bbcloader_nas`.
 
+### Plex: keine doppelten Downloads
+
+Mit `PLEX_URL` und `PLEX_TOKEN` gleicht der BBC-Loader mit deiner Plex-Bibliothek ab:
+
+* Filme und Folgen, die Plex schon hat, werden beim Hinzufügen abgelehnt („bereits in Plex“).
+  Filme werden über Titel und Jahr (±1) erkannt, Folgen über Serie, Staffel und Folgennummer.
+* Kurz vor jedem Download wird nochmal geprüft; Treffer bleiben in der Warteschlange mit
+  „In Plex ✔ übersprungen“ und werden nicht geladen.
+* „Available Programmes“ markiert Sendungen, die es in Plex schon gibt.
+* Unabhängig von Plex wird nie eine Datei überschrieben: existiert der Name schon, heißt die neue
+  Datei `… (BBC).mp4`.
+
+Plex-Token finden: in Plex Web bei einem beliebigen Film „⋯ → Medieninfo → XML anzeigen“, in der
+Adresse steht `X-Plex-Token=…`. Da der BBC-Loader hinter dem VPN hängt, muss das Heimnetz in
+`LAN_SUBNETS` stehen (z. B. `192.168.168.0/24`), sonst erreicht er Plex nicht.
+
 ### Hinweise
 
 * yt-dlp wird bei jedem Containerstart aktualisiert (`YTDLP_AUTO_UPDATE`). Wenn Downloads plötzlich

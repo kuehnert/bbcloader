@@ -5,6 +5,7 @@ const startDownload = require('../utils/startDownload');
 const { shareAvailable, getEnv } = require('../utils/shareAvailable');
 const debug = require('../utils/debug');
 const { checkPublicIP } = require('../utils/publicIP');
+const plex = require('../utils/plex');
 
 // FETCH STATUS
 router.get('/status', auth, async (req, res) => {
@@ -18,6 +19,7 @@ router.get('/status', auth, async (req, res) => {
     publicIP: ip,
     country,
     requiredCountry: process.env.REQUIRE_COUNTRY || null,
+    plex: plex.status(),
   };
 
   debug(payload);

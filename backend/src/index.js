@@ -22,6 +22,7 @@ const downloadRouter = require('./routers/download');
 const statusRouter = require('./routers/status');
 const availableRouter = require('./routers/available');
 const fetchAvailable = require('./utils/fetchAvailable');
+const plex = require('./utils/plex');
 const log = require('./middleware/log');
 const startNextDownload = require('./utils/startDownload');
 
@@ -67,3 +68,4 @@ startNextDownload();
 // Update the list of available programmes once a day
 setInterval(fetchAvailable, 60 * 60 * 1000);
 fetchAvailable();
+plex.refresh();

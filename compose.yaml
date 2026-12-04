@@ -28,6 +28,8 @@ services:
       SERVER_CITIES: ${VPN_SERVER_CITIES:-}
       # Proton VPN: only use servers that support streaming (iPlayer)
       STREAM_ONLY: ${VPN_STREAM_ONLY:-on}
+      # Local networks reachable past the VPN (e.g. Plex in the home network)
+      FIREWALL_OUTBOUND_SUBNETS: ${LAN_SUBNETS:-}
 
   bbcloader:
     # Prebuilt by GitHub Actions on every push (see .github/workflows/docker.yml).
@@ -56,6 +58,8 @@ services:
       YTDLP_AUTO_UPDATE: ${YTDLP_AUTO_UPDATE:-true}
       YTDLP_ARGS: ${YTDLP_ARGS:-}
       AVAILABLE_GROUPS: ${AVAILABLE_GROUPS:-p05pn9jr}
+      PLEX_URL: ${PLEX_URL:-}
+      PLEX_TOKEN: ${PLEX_TOKEN:-}
       DEBUG: ${DEBUG:-false}
       # only for display in the web UI
       NAS_HOST: ${NAS_HOST:-}

@@ -13,6 +13,7 @@ export interface Status {
   publicIP?: string;
   country?: string;
   requiredCountry?: string;
+  plex?: { configured: boolean; ok?: boolean; error?: string; films?: number; shows?: number; episodes?: number };
   debug: boolean;
   env: { [key: string]: string };
 }
@@ -35,6 +36,7 @@ export const statusSlice = createSlice({
       state.publicIP = action.payload.publicIP;
       state.country = action.payload.country;
       state.requiredCountry = action.payload.requiredCountry;
+      state.plex = action.payload.plex;
     },
     toggleDownloadsSuccess(state, action: PayloadAction<boolean>) {
       state.downloadsActive = action.payload;

@@ -2,6 +2,7 @@ const Download = require('../models/download');
 const downloadVideo = require('./downloadVideo');
 const { shareAvailable } = require('./shareAvailable');
 const { countryOk, checkPublicIP } = require('./publicIP');
+const plex = require('./plex');
 
 // Starts the next queued download, unless one is already running.
 const startDownload = async () => {
@@ -25,6 +26,13 @@ const startDownload = async () => {
   if (!(await countryOk())) {
     const { ip, country, error } = await checkPublicIP();
     return console.error(`VPN check failed (required ${process.env.REQUIRE_COUNTRY}, got ${country || 'none'}, IP ${ip || '-'}${error ? `, ${error}` : ''}). Skipping downloads.`);
+  }
+
+  // Plex may have got it in the meantime: mark it and go on with the next one
+  if (await plex.hasDownload(video)) {
+    console.log(`Already in Plex, skipping: ${video.filename}`);
+    Download.update(video.bbcID, { inPlex: true });
+    return startDownload();
   }
 
   if (global.currentDownload != null) {

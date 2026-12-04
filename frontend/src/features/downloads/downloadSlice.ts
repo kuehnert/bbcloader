@@ -19,6 +19,7 @@ export interface Download {
   isFilm: boolean;
   downloaded?: boolean;
   downloadedAt?: Date;
+  inPlex?: boolean;
 }
 
 export interface Error {
@@ -139,10 +140,21 @@ export const createDownload =
       dispatch(createDownloadSuccess(downloads));
     }
 
-    if (errorCount > 0) {
+    const inPlexCount = errors!.filter(e => e.code === 'IN_PLEX').length;
+    const otherCount = errorCount - inPlexCount;
+
+    if (inPlexCount > 0) {
       dispatch(
         setErrorAlert(
-          `${errorCount} download${errorCount > 1 ? 's' : ''} not added`
+          `${inPlexCount} ${inPlexCount > 1 ? 'Videos sind' : 'Video ist'} bereits in Plex, nicht hinzugefügt`
+        )
+      );
+    }
+
+    if (otherCount > 0) {
+      dispatch(
+        setErrorAlert(
+          `${otherCount} download${otherCount > 1 ? 's' : ''} not added (already in list or unknown URL)`
         )
       );
     }

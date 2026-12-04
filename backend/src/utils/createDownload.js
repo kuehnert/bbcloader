@@ -1,6 +1,7 @@
 const parser = require('fast-html-parser');
 const Download = require('../models/download');
 const debug = require('./debug');
+const plex = require('./plex');
 
 function sentenceCase(str) {
   if (str == null || str === '') return false;
@@ -35,7 +36,12 @@ async function getYearForFilm(url) {
   }
 }
 
-const save = (download) => {
+const save = async (download) => {
+  if (await plex.hasDownload(download)) {
+    console.log(`Already in Plex, not added: ${download.filename || download.programme}`);
+    return { error: { code: 'IN_PLEX', keyValue: { url: download.url } } };
+  }
+
   try {
     return { download: Download.create(download) };
   } catch (error) {

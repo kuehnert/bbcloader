@@ -11,6 +11,7 @@ export interface Available {
   categories: string[];
   addedOn: number;
   downloaded?: boolean;
+  inPlex?: boolean;
 }
 
 const initialState = {

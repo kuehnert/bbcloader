@@ -7,7 +7,7 @@ import { fetchStatus } from './statusSlice';
 
 const Status: React.FC = () => {
   const dispatch = useDispatch();
-  const { downloadsActive, shareAvailable, currentDownload, lastUpdate, publicIP, country, requiredCountry } =
+  const { downloadsActive, shareAvailable, currentDownload, lastUpdate, publicIP, country, requiredCountry, plex } =
     useSelector((state: RootState) => state.status);
 
   useEffect(() => {
@@ -33,6 +33,13 @@ const Status: React.FC = () => {
         title='Last Update'
         content={lastUpdate ? formatDate(lastUpdate, 'time') : ''}
       />
+      {plex?.configured && (
+        <StatusCard
+          title='Plex'
+          condition={!!plex.ok}
+          content={plex.ok ? `${plex.films} Filme, ${plex.shows} Serien` : plex.error || 'lädt…'}
+        />
+      )}
       <StatusCard title='Current Download' content={downloadStr} />
     </div>
   );

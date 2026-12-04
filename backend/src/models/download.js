@@ -1,10 +1,10 @@
 const db = require('../db/sqlite');
 
 const MAX_ATTEMPTS = 6;
-const BOOLEAN_FIELDS = ['downloaded', 'isFilm', 'tagged'];
+const BOOLEAN_FIELDS = ['downloaded', 'isFilm', 'tagged', 'inPlex'];
 const COLUMNS = [
   'url', 'bbcID', 'addedAt', 'attempts', 'downloaded', 'downloadedAt', 'episodeNumber', 'episodeTitle',
-  'filename', 'isFilm', 'orderIndex', 'programme', 'series', 'tagged', 'year',
+  'filename', 'isFilm', 'orderIndex', 'programme', 'series', 'tagged', 'year', 'inPlex',
 ];
 
 // Convert a DB row into the JSON shape the frontend expects
@@ -45,7 +45,7 @@ const Download = {
 
   findNextDownload() {
     return fromRow(db.prepare(
-      'SELECT * FROM downloads WHERE tagged = 1 AND downloaded = 0 AND attempts < ? ORDER BY orderIndex LIMIT 1',
+      'SELECT * FROM downloads WHERE tagged = 1 AND downloaded = 0 AND inPlex = 0 AND attempts < ? ORDER BY orderIndex LIMIT 1',
     ).get(MAX_ATTEMPTS));
   },
 

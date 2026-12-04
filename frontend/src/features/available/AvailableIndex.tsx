@@ -45,7 +45,7 @@ const AvailableIndex: React.FC = () => {
   };
 
   const rowClassName = (available: Available) => {
-    if (available.downloaded) {
+    if (available.downloaded || available.inPlex) {
       return { 'p-highlight2': true };
     } else if (available.addedOn === lastBatchAdded) {
       return { 'p-highlight': true };
@@ -82,6 +82,7 @@ const AvailableIndex: React.FC = () => {
         />
         {/* <Column header="ID" field="id" /> */}
         <Column header="Added On" body={addedOnBody} sortable={true} />
+        <Column header="In Plex" body={(a: Available) => (a.inPlex ? '✔' : '')} />
         <Column header="Actions" body={actionBody} />
       </DataTable>
     </div>

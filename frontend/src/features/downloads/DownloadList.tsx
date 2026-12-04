@@ -71,6 +71,7 @@ const DownloadList: React.FC = () => {
         <Column field="episodeTitle" header="Title" className={styles.colCenter} />
         <Column field="attempts" header="Attempts" className={styles.colRight} />
         <Column header="Tagged" body={taggedColumn} className={styles.colCenter} />
+        <Column header="In Plex" body={(d: Download) => (d.inPlex ? '✔ übersprungen' : '')} className={styles.colCenter} />
         <Column header="Actions" body={actionColumn} />
       </DataTable>
     );

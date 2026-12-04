@@ -39,8 +39,13 @@ const downloadVideo = async (video) => {
 
   const finalDestination = path.join(video.isFilm ? DESTINATION_MOVIES : DESTINATION_TV, video.programme);
 
+  const targetName = moveVideo.uniqueName(finalDestination, video.filename);
+  if (targetName !== video.filename) {
+    console.log(`'${video.filename}' already exists on the share, saving as '${targetName}'`);
+  }
+
   console.log('Moving video...');
-  await moveVideo(DOWNLOAD_DIR, finalDestination, video.filename, 'mp4');
+  await moveVideo(DOWNLOAD_DIR, finalDestination, video.filename, 'mp4', targetName);
 
   // Convert TTML subtitles to ASS, then move all subtitle files
   const subFile = path.join(DOWNLOAD_DIR, `${video.filename}.en.ttml`);
@@ -56,11 +61,11 @@ const downloadVideo = async (video) => {
 
   for (const ext of ['en.ttml', 'en.ass', 'en.srt', 'en.vtt']) {
     if (fs.existsSync(path.join(DOWNLOAD_DIR, `${video.filename}.${ext}`))) {
-      await moveVideo(DOWNLOAD_DIR, finalDestination, video.filename, ext);
+      await moveVideo(DOWNLOAD_DIR, finalDestination, video.filename, ext, targetName);
     }
   }
 
-  console.log(`DOWNLOADED ${video.url} -> ${path.join(finalDestination, video.filename)}`);
+  console.log(`DOWNLOADED ${video.url} -> ${path.join(finalDestination, targetName)}`);
 };
 
 module.exports = downloadVideo;

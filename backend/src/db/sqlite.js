@@ -58,6 +58,12 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS downloads_queue ON downloads (downloaded, tagged, orderIndex);
 `);
 
+// Migrations for databases created by older versions
+const columns = db.prepare('PRAGMA table_info(downloads)').all().map((c) => c.name);
+if (!columns.includes('inPlex')) {
+  db.exec('ALTER TABLE downloads ADD COLUMN inPlex INTEGER NOT NULL DEFAULT 0');
+}
+
 console.log(`SQLite database: ${dbPath}`);
 
 module.exports = db;
