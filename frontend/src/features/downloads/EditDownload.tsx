@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { RouteComponentProps } from 'react-router-dom';
 import { RootState } from 'store';
 import DownloadForm from './DownloadForm';
-import { Download, updateDownload } from './downloadSlice';
+import { Download, fetchDownloads, updateDownload } from './downloadSlice';
 
 interface MatchParams {
   bbcID: string;
@@ -18,11 +18,13 @@ const EditDownload: React.FC<RouteComponentProps<MatchParams>> = props => {
   );
   const download = downloads.find(v => v.bbcID === bbcID);
 
+  // After a page reload the store is empty: load the queue
   useEffect(() => {
     if (downloads.length === 0) {
-      myhistory.push('/');
+      dispatch(fetchDownloads());
     }
-  }, [downloads]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleSubmit = (values: Download) => {
     if (values.bbcID) {

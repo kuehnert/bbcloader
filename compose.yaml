@@ -57,6 +57,10 @@ services:
       YTDLP_ARGS: ${YTDLP_ARGS:-}
       AVAILABLE_GROUPS: ${AVAILABLE_GROUPS:-p05pn9jr}
       DEBUG: ${DEBUG:-false}
+      # only for display in the web UI
+      NAS_HOST: ${NAS_HOST:-}
+      NAS_SHARE: ${NAS_SHARE:-}
+      MEDIA_PATH: ${MEDIA_PATH:-}
     volumes:
       # SQLite database + generated token secret
       - ${DATA_PATH:-./data}:/data

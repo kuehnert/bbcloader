@@ -10,7 +10,9 @@ const COLUMNS = [
 // Convert a DB row into the JSON shape the frontend expects
 const fromRow = (row) => {
   if (!row) return null;
-  const d = { _id: String(row.id), ...row };
+  // Leave out empty fields (like MongoDB did), so the frontend's defaults apply
+  const d = Object.fromEntries(Object.entries(row).filter(([, v]) => v !== null));
+  d._id = String(row.id);
   BOOLEAN_FIELDS.forEach((f) => { d[f] = !!row[f]; });
   return d;
 };
