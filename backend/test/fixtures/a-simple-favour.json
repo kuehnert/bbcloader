@@ -1,0 +1,30 @@
+{
+ "version": "1.0",
+ "schema": "/ibl/v1/schema/ibl.json",
+ "programme_episodes": {
+  "page": 1,
+  "per_page": 200,
+  "count": 1,
+  "elements": [
+   {
+    "id": "m000pbnd",
+    "type": "episode",
+    "title": "A Simple Favour",
+    "subtitle": null,
+    "parent_id": null,
+    "parent_position": null,
+    "tleo_id": "m000pbnd",
+    "release_date": "2018",
+    "numeric_tleo_position": null,
+    "original_title": "A Simple Favour",
+    "synopses": {
+     "large": "Stephanie, a small-town vlogger and single mother, tries to uncover the truth behind her best friend Emily's sudden disappearance. She is joined by Emily's husband Sean on a thrilling investigation filled with twists and betrayals, secrets and revelations, love and loyalty, murder and revenge.",
+     "small": "A small-town vlogger tries to uncover the truth about her best friend's disappearance.",
+     "medium": "Stephanie, a small-town vlogger and single mother, tries to uncover the truth behind her best friend Emily's sudden disappearance. She is joined by Emily's husband Sean on a thrilling investigation.",
+     "editorial": "Anna Kendrick stars. Every friendship has its secrets - some are worth dying for..."
+    }
+   }
+  ],
+  "programme": null
+ }
+}

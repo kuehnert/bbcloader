@@ -1,0 +1,30 @@
+{
+ "version": "1.0",
+ "schema": "/ibl/v1/schema/ibl.json",
+ "programme_episodes": {
+  "page": 1,
+  "per_page": 200,
+  "count": 1,
+  "elements": [
+   {
+    "id": "b06wcqyr",
+    "type": "episode",
+    "title": "The Lady in the Van",
+    "subtitle": null,
+    "parent_id": null,
+    "parent_position": null,
+    "tleo_id": "b06wcqyr",
+    "release_date": "2015",
+    "numeric_tleo_position": null,
+    "original_title": "The Lady in the Van",
+    "synopses": {
+     "large": "1970s Camden Town. Writer Alan Bennett's neighbours include the outspoken and unconventional Miss Shepherd, proudly residing in a van parked on the street. Offering space on his front drive for her vehicle begins a bizarre arrangement that he feels guilty about later exploiting in print. Acclaimed comedy drama from BBC Films based on actual events.",
+     "small": "The true story of Miss Shepherd, who lived in a van in Alan Bennett's drive.",
+     "medium": "The true story of Miss Shepherd, an eccentric woman of uncertain origins, who 'temporarily' parked her broken-down van in writer Alan Bennett's London driveway for 15 years.",
+     "editorial": "The Lady arrives, charms, and stays. Maggie Smith stars in an extraordinary true story"
+    }
+   }
+  ],
+  "programme": null
+ }
+}
