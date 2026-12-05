@@ -63,6 +63,21 @@ export interface Programme {
   categories: string[];
   addedOn: number;
   inPlex?: boolean;
+  // null until the BBC episode list has been fetched
+  totalEpisodes?: number | null;
+  plexEpisodes?: number;
+}
+
+export interface Episode {
+  id: string;
+  series: number | null;
+  number: number | null;
+  name: string;
+  date: string | null;
+  synopsis: string | null;
+  plex: 'plex' | 'guess' | 'none';
+  queued: boolean;
+  downloaded: boolean;
 }
 
 export interface User {

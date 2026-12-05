@@ -1,11 +1,38 @@
-import { Download as DownloadIcon, ExternalLink, RefreshCw, Search } from 'lucide-react';
+import { ExternalLink, ListChecks, RefreshCw, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import EpisodePicker from '@/components/EpisodePicker';
 import { Input } from '@/components/ui/input';
-import { useAddDownload, useAvailable, useRefreshAvailable } from '@/lib/queries';
+import type { Programme } from '@/lib/api';
+import { useAvailable, useRefreshAvailable } from '@/lib/queries';
 import { cn, formatDay } from '@/lib/utils';
 
 const PAGE = 40;
+const LETTERS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
+const letterOf = (title: string) => {
+  const c = title.trim().charAt(0).toUpperCase();
+  return c >= 'A' && c <= 'Z' ? c : '#';
+};
+
+type PlexFilter = 'all' | 'none' | 'missing' | 'complete';
+const complete = (p: Programme) => p.totalEpisodes != null && p.totalEpisodes > 0 && (p.plexEpisodes ?? 0) >= p.totalEpisodes;
+
+const selectClass =
+  'h-11 rounded-md bg-night px-3 text-paper ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal';
+
+function Counts({ p }: { p: Programme }) {
+  const inPlex = p.plexEpisodes ?? 0;
+  if (p.totalEpisodes == null) {
+    return <span>{inPlex > 0 ? `${inPlex} Folgen in Plex, Gesamtzahl wird noch ermittelt` : 'Folgenzahl wird noch ermittelt'}</span>;
+  }
+  const done = complete(p);
+  return (
+    <span className={cn(done ? 'text-ok' : inPlex > 0 && 'text-cyan')}>
+      {p.totalEpisodes} {p.totalEpisodes === 1 ? 'Folge' : 'Folgen'} im iPlayer, {inPlex} in Plex
+      {done && ' ✔'}
+    </span>
+  );
+}
 
 function Toggle({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) {
   return (
@@ -26,22 +53,31 @@ function Toggle({ checked, onChange, children }: { checked: boolean; onChange: (
 export default function Available() {
   const { data, isLoading, error } = useAvailable();
   const refresh = useRefreshAvailable();
-  const add = useAddDownload();
   const [query, setQuery] = useState('');
   const [onlyNew, setOnlyNew] = useState(false);
-  const [hidePlex, setHidePlex] = useState(false);
+  const [plexFilter, setPlexFilter] = useState<PlexFilter>('all');
+  const [genre, setGenre] = useState('');
+  const [letter, setLetter] = useState('');
+  const [picked, setPicked] = useState<Programme | null>(null);
   const [shown, setShown] = useState(PAGE);
 
   const newest = data?.[0]?.addedOn;
+  const genres = useMemo(() => [...new Set((data || []).flatMap((p) => p.categories))].sort((a, b) => a.localeCompare(b)), [data]);
+  const letters = useMemo(() => new Set((data || []).map((p) => letterOf(p.title))), [data]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (data || []).filter(
       (p) =>
         (!onlyNew || p.addedOn === newest) &&
-        (!hidePlex || !p.inPlex) &&
+        (plexFilter === 'all' ||
+          (plexFilter === 'none' && !p.inPlex) ||
+          (plexFilter === 'missing' && !complete(p)) ||
+          (plexFilter === 'complete' && complete(p))) &&
+        (!genre || p.categories.includes(genre)) &&
+        (!letter || letterOf(p.title) === letter) &&
         (!q || p.title.toLowerCase().includes(q) || p.categories.some((c) => c.toLowerCase().includes(q))),
     );
-  }, [data, query, onlyNew, hidePlex, newest]);
+  }, [data, query, onlyNew, plexFilter, genre, letter, newest]);
 
   return (
     <section aria-labelledby="available-heading">
@@ -79,9 +115,63 @@ export default function Available() {
         <Toggle checked={onlyNew} onChange={setOnlyNew}>
           Nur neue
         </Toggle>
-        <Toggle checked={hidePlex} onChange={setHidePlex}>
-          Ohne Plex-Titel
-        </Toggle>
+        <select
+          aria-label="Nach Genre filtern"
+          className={selectClass}
+          value={genre}
+          onChange={(e) => {
+            setGenre(e.target.value);
+            setShown(PAGE);
+          }}
+        >
+          <option value="">Alle Genres</option>
+          {genres.map((g) => (
+            <option key={g}>{g}</option>
+          ))}
+        </select>
+        <select
+          aria-label="Nach Plex-Stand filtern"
+          className={selectClass}
+          value={plexFilter}
+          onChange={(e) => {
+            setPlexFilter(e.target.value as PlexFilter);
+            setShown(PAGE);
+          }}
+        >
+          <option value="all">Plex: alles</option>
+          <option value="none">Noch nicht in Plex</option>
+          <option value="missing">Folgen fehlen (ohne komplette)</option>
+          <option value="complete">Komplett in Plex</option>
+        </select>
+      </div>
+
+      <div className="mt-3 flex flex-wrap gap-1" role="group" aria-label="Nach Anfangsbuchstaben filtern">
+        <button
+          type="button"
+          aria-pressed={letter === ''}
+          onClick={() => setLetter('')}
+          className={cn('h-9 min-w-9 cursor-pointer rounded-md px-2 font-bold', letter === '' ? 'bg-signal text-night' : 'text-paper hover:bg-panel')}
+        >
+          Alle
+        </button>
+        {LETTERS.map((l) => (
+          <button
+            key={l}
+            type="button"
+            aria-pressed={letter === l}
+            disabled={!letters.has(l)}
+            onClick={() => {
+              setLetter(letter === l ? '' : l);
+              setShown(PAGE);
+            }}
+            className={cn(
+              'h-9 min-w-9 cursor-pointer rounded-md px-2 font-bold disabled:cursor-default disabled:opacity-30',
+              letter === l ? 'bg-signal text-night' : 'text-paper enabled:hover:bg-panel',
+            )}
+          >
+            {l}
+          </button>
+        ))}
       </div>
 
       <div className="mt-4 overflow-hidden rounded-lg ring-1 ring-line">
@@ -100,6 +190,9 @@ export default function Available() {
                   {p.addedOn === newest && <span className="ml-2 rounded bg-signal px-1.5 py-0.5 text-[0.8rem] text-night">neu</span>}
                   {p.inPlex && <span className="ml-2 rounded bg-cyan/15 px-1.5 py-0.5 text-[0.8rem] text-cyan">in Plex</span>}
                 </p>
+                <p className="mt-0.5 text-[0.95rem]">
+                  <Counts p={p} />
+                </p>
                 {p.synopsis && <p className="mt-0.5 max-w-[70ch] text-paper/85">{p.synopsis}</p>}
                 <p className="mt-1 text-[0.9rem] text-muted">
                   {p.categories.join(', ')}
@@ -117,14 +210,9 @@ export default function Available() {
                 >
                   <ExternalLink className="size-[1.1em]" />
                 </a>
-                <Button
-                  size="sm"
-                  onClick={() => add.mutate(`https://www.bbc.co.uk/iplayer/episodes/${p.id}`)}
-                  disabled={add.isPending}
-                  title="Alle Folgen in die Warteschlange"
-                >
-                  <DownloadIcon />
-                  Alle Folgen
+                <Button size="sm" onClick={() => setPicked(p)} title="Folgen ansehen und auswählen">
+                  <ListChecks />
+                  Folgen
                 </Button>
               </div>
             </li>
@@ -136,6 +224,7 @@ export default function Available() {
           <Button onClick={() => setShown((n) => n + PAGE)}>Weitere {Math.min(PAGE, filtered.length - shown)} anzeigen</Button>
         </div>
       )}
+      <EpisodePicker programme={picked} onClose={() => setPicked(null)} />
     </section>
   );
 }

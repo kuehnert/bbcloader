@@ -63,6 +63,18 @@ Update:
 git pull && docker compose pull && docker compose up -d
 ```
 
+### Automatische Updates
+
+`compose.yaml` enthält den Dienst `updater` ([Watchtower](https://github.com/nickfedor/watchtower)).
+Er fragt alle 5 Minuten (`UPDATE_INTERVAL`, in Sekunden) bei ghcr.io nach, ob es für den
+BBC-Loader ein neues Image gibt, zieht es und startet **nur** den `bbcloader`-Container neu
+(erkennbar am Label `com.centurylinklabs.watchtower.enable`). Das VPN bleibt unberührt.
+Ein echtes Push-Verfahren gibt es nicht, weil der Nipogi aus dem Internet nicht erreichbar ist;
+das Nachfragen ist die übliche Lösung dafür. Wer das nicht möchte, löscht den Dienst `updater`.
+
+Auf dem Docker-Host darf dafür `/var/run/docker.sock` an den Container gereicht werden (der
+Dienst braucht das, um Container zu starten).
+
 ## Deployment mit Dockhand
 
 `compose.yaml` funktioniert direkt als Git-Stack in [Dockhand](https://dockhand.pro). Alle Werte
@@ -150,7 +162,12 @@ Mit `PLEX_URL` und `PLEX_TOKEN` gleicht der BBC-Loader mit deiner Plex-Bibliothe
   Filme werden über Titel und Jahr (±1) erkannt, Folgen über Serie, Staffel und Folgennummer.
 * Kurz vor jedem Download wird nochmal geprüft; Treffer bleiben in der Warteschlange mit
   „In Plex ✔ übersprungen“ und werden nicht geladen.
-* „Available Programmes“ markiert Sendungen, die es in Plex schon gibt.
+* „Verfügbar im iPlayer“ zeigt je Sendung, wie viele Folgen es im iPlayer gibt und wie viele davon in
+  Plex liegen (Abgleich über Staffel und Folgennummer; passt nur der Titel, steht dort „vermutlich in
+  Plex“). Die Liste lässt sich nach Genre, Anfangsbuchstabe, Suchbegriff und Plex-Stand filtern.
+  Ein Klick auf „Folgen“ zeigt alle Folgen einer Sendung; vorgewählt sind die, die weder in Plex noch
+  in der Warteschlange sind. Folgen ohne erkennbare Nummer landen ungetaggt in der Warteschlange und
+  müssen dort erst geprüft werden. Die Folgenlisten holt der BBC-Loader einmal täglich im Hintergrund.
 * Unabhängig von Plex wird nie eine Datei überschrieben: existiert der Name schon, heißt die neue
   Datei `… (BBC).mkv`.
 * Videos werden als MKV gespeichert (`VIDEO_FORMAT=mkv`): die BBC-Streams haben Eigenheiten bei
