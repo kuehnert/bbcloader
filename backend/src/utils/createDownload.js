@@ -108,4 +108,53 @@ const createDownload = async (url) => {
   return { error: { code: 2, message: "Unable to parse url", keyValue: { url } } };
 };
 
+// Folder and file names: no characters the share does not allow
+const safe = (s) => String(s || '').replace(/[\\/:*?"<>|]/g, ' ').replace(/\s+/g, ' ').trim();
+
+// Same programme name the URL slug would give, so new files land in the folder of earlier downloads:
+// "Mrs. Brown's Boys" -> "Mrs Browns Boys"
+const programmeName = (title) => sentenceCase(
+  String(title).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/['’]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim(),
+) || safe(title);
+
+// Queues an episode picked from the list of available programmes (data from fetchEpisodeList.js).
+// Episodes without a season/episode number are queued untagged and must be checked in the queue first,
+// like films. A programme with a single unnumbered episode counts as a film.
+const createFromEpisode = async (programmeTitle, episode, { single = false } = {}) => {
+  const download = {
+    url: `https://www.bbc.co.uk/iplayer/episode/${episode.id}`,
+    bbcID: episode.id,
+    addedAt: new Date(),
+  };
+  const numbered = episode.series != null && episode.number != null;
+
+  if (numbered) {
+    download.programme = programmeName(programmeTitle);
+    download.series = episode.series;
+    download.episodeNumber = episode.number;
+    download.episodeTitle = safe(episode.name) || `Episode ${episode.number}`;
+    download.filename = `${download.programme} S${dd(download.series)}E${dd(download.episodeNumber)} ${download.episodeTitle}`;
+    download.tagged = true;
+    download.isFilm = false;
+  } else if (single) {
+    const year = (episode.date || '').match(/\d{4}/)?.[0] || null;
+    download.programme = year ? `${programmeName(programmeTitle)} (${year})` : programmeName(programmeTitle);
+    download.year = year;
+    download.filename = download.programme;
+    download.tagged = false;
+    download.isFilm = true;
+  } else {
+    download.programme = programmeName(programmeTitle);
+    download.episodeTitle = safe(episode.name) || null;
+    download.filename = safe(`${download.programme} ${episode.name || episode.id}`);
+    download.tagged = false;
+    download.isFilm = false;
+  }
+
+  return save(download);
+};
+
+createDownload.fromEpisode = createFromEpisode;
+
 module.exports = createDownload;

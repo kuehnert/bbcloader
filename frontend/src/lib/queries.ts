@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { api, type Download, type Programme, type Status } from './api';
+import { api, type Download, type Episode, type Info, type Programme, type Status } from './api';
 
 export const useStatus = () =>
   useQuery({
@@ -33,12 +33,7 @@ interface AddResult {
   errors: { code: string | number; item?: string }[];
 }
 
-export const useAddDownload = () => {
-  const invalidate = useInvalidate();
-  return useMutation({
-    mutationFn: (url: string) => api<AddResult>('/downloads', { method: 'POST', json: { url } }),
-    onSuccess: ({ downloads, errors }) => {
-      invalidate();
+const reportAdded = ({ downloads, errors }: AddResult) => {
       const inPlex = errors.filter((e) => e.code === 'IN_PLEX').length;
       const duplicate = errors.filter((e) => e.code === 11000).length;
       const unknown = errors.length - inPlex - duplicate;
@@ -49,6 +44,51 @@ export const useAddDownload = () => {
       if (duplicate) toast.info(`${duplicate} ${duplicate === 1 ? 'Video war' : 'Videos waren'} schon in der Liste.`);
       if (unknown) toast.error('Mit diesem Link kann der BBC-Loader nichts anfangen. Erwartet wird ein iPlayer-Link auf eine Folge, einen Film oder eine Serie.');
       if (!downloads.length && !errors.length) toast.info('Unter diesem Link wurden keine Folgen gefunden.');
+      const untagged = downloads.filter((d) => !d.tagged).length;
+      if (untagged) toast.info(`${untagged} ${untagged === 1 ? 'Eintrag hat' : 'Einträge haben'} keine Folgennummer und ${untagged === 1 ? 'muss' : 'müssen'} in der Warteschlange erst geprüft werden.`);
+};
+
+export const useAddDownload = () => {
+  const invalidate = useInvalidate();
+  return useMutation({
+    mutationFn: (url: string) => api<AddResult>('/downloads', { method: 'POST', json: { url } }),
+    onSuccess: (result) => {
+      invalidate();
+      reportAdded(result);
+    },
+    onError,
+  });
+};
+
+export const useEpisodes = (id: string | null) =>
+  useQuery({
+    queryKey: ['episodes', id],
+    queryFn: () => api<{ programme: Programme; episodes: Episode[] }>(`/available/${id}/episodes`),
+    enabled: !!id,
+    staleTime: 0,
+    gcTime: 0,
+  });
+
+// IMDb data: looked up when the details are opened, not before
+export const useInfo = (id: string | null) =>
+  useQuery({
+    queryKey: ['info', id],
+    queryFn: () => api<Info>(`/available/${id}/info`),
+    enabled: !!id,
+    staleTime: Infinity,
+    retry: false,
+  });
+
+export const useDownloadEpisodes = () => {
+  const invalidate = useInvalidate();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, episodeIds }: { id: string; episodeIds: string[] }) =>
+      api<AddResult>(`/available/${id}/download`, { method: 'POST', json: { episodeIds } }),
+    onSuccess: (result) => {
+      invalidate();
+      qc.invalidateQueries({ queryKey: ['episodes'] });
+      reportAdded(result);
     },
     onError,
   });

@@ -14,7 +14,9 @@ export function Dialog({
   title,
   description,
   children,
+  wide,
 }: {
+  wide?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
@@ -25,7 +27,7 @@ export function Dialog({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className={overlay} />
-        <DialogPrimitive.Content className={panel}>
+        <DialogPrimitive.Content className={wide ? panel.replace('w-[min(36rem,', 'w-[min(52rem,') : panel}>
           <DialogPrimitive.Title className="pr-10 text-2xl font-bold">{title}</DialogPrimitive.Title>
           {description ? (
             <DialogPrimitive.Description className="mt-1 text-muted">{description}</DialogPrimitive.Description>

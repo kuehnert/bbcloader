@@ -22,6 +22,7 @@ const downloadRouter = require('./routers/download');
 const statusRouter = require('./routers/status');
 const availableRouter = require('./routers/available');
 const fetchAvailable = require('./utils/fetchAvailable');
+const { syncEpisodes } = require('./utils/fetchEpisodeList');
 const plex = require('./utils/plex');
 const log = require('./middleware/log');
 const startNextDownload = require('./utils/startDownload');
@@ -71,7 +72,8 @@ console.log(`Checking for downloads every ${global.downloadInterval / 1000 / 60}
 setInterval(startNextDownload, global.downloadInterval);
 startNextDownload();
 
-// Update the list of available programmes once a day
-setInterval(fetchAvailable, 60 * 60 * 1000);
-fetchAvailable();
+// Update the list of available programmes and their episode lists once a day
+const updateAvailable = () => fetchAvailable().then(syncEpisodes).catch((e) => console.error(e.message));
+setInterval(updateAvailable, 60 * 60 * 1000);
+updateAvailable();
 plex.refresh();

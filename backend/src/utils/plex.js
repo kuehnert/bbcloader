@@ -4,7 +4,7 @@ const debug = require('./debug');
 
 const CACHE_TIME = 30 * 60 * 1000;
 
-let cache = { movies: new Map(), shows: new Set(), episodes: new Set(), loadedAt: 0, error: null, loading: null };
+let cache = { movies: new Map(), shows: new Set(), episodes: new Set(), showEpisodes: new Map(), loadedAt: 0, error: null, loading: null };
 
 // "Thatcher: A Very British Revolution" and "thatcher-a-very-british-revolution" become the same key
 const normalize = (title = '') => String(title)
@@ -83,6 +83,8 @@ const load = async () => {
   const movies = new Map();
   const shows = new Set();
   const episodes = new Set();
+  // show -> "season|episode" -> normalized episode title
+  const showEpisodes = new Map();
 
   const sections = (await plexGet('/library/sections')).Directory || [];
   for (const section of sections) {
@@ -99,12 +101,15 @@ const load = async () => {
         if (s.originalTitle) shows.add(normalize(s.originalTitle));
       }
       for (const e of (await plexGet(`/library/sections/${section.key}/all?type=4`)).Metadata || []) {
-        episodes.add(`${normalize(e.grandparentTitle)}|${e.parentIndex}|${e.index}`);
+        const show = normalize(e.grandparentTitle);
+        episodes.add(`${show}|${e.parentIndex}|${e.index}`);
+        if (!showEpisodes.has(show)) showEpisodes.set(show, new Map());
+        showEpisodes.get(show).set(`${e.parentIndex}|${e.index}`, normalize(e.title));
       }
     }
   }
 
-  return { movies, shows, episodes };
+  return { movies, shows, episodes, showEpisodes };
 };
 
 // Loads the Plex library (cached), never throws
@@ -153,6 +158,36 @@ const hasTitle = (title) => {
   return cache.shows.has(key) || cache.movies.has(key);
 };
 
+// Number of episodes Plex has of a show
+const showEpisodeCount = (title) => cache.showEpisodes.get(normalize(title))?.size || 0;
+
+// Which of the BBC episodes ({ id, series, number, name }) does Plex have?
+// Returns { [id]: 'plex' | 'guess' | 'none' }. 'plex': same season and episode number.
+// 'guess': numbers differ (the BBC files specials and the like differently), but the episode title is the same.
+const matchEpisodes = (title, episodes) => {
+  const key = normalize(title);
+  const plexEpisodes = cache.showEpisodes.get(key);
+  const result = {};
+
+  if (!plexEpisodes) {
+    // a film has no episodes in Plex, but may be in the movie library
+    const film = episodes.length === 1 && cache.movies.has(key);
+    episodes.forEach((e) => { result[e.id] = film ? 'plex' : 'none'; });
+    return result;
+  }
+
+  const titles = new Set([...plexEpisodes.values()].filter(Boolean));
+  episodes.forEach((e) => {
+    // "Special: Behind the Scenes" is also tried as "Behind the Scenes"
+    const names = [e.name, String(e.name || '').split(/:\s+/).slice(1).join(': ')].map(normalize)
+      .filter((n) => n.length >= 4 && !/^episode\d*$/.test(n));
+    if (e.series != null && e.number != null && plexEpisodes.has(`${e.series}|${e.number}`)) result[e.id] = 'plex';
+    else if (names.some((n) => titles.has(n))) result[e.id] = 'guess';
+    else result[e.id] = 'none';
+  });
+  return result;
+};
+
 const status = () => {
   if (!configured()) return { configured: false };
   return {
@@ -167,4 +202,4 @@ const status = () => {
   };
 };
 
-module.exports = { refresh, hasDownload, hasTitle, status, normalize };
+module.exports = { refresh, hasDownload, hasTitle, showEpisodeCount, matchEpisodes, status, normalize };

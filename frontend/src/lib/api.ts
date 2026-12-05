@@ -63,6 +63,37 @@ export interface Programme {
   categories: string[];
   addedOn: number;
   inPlex?: boolean;
+  // null until the BBC episode list has been fetched
+  totalEpisodes?: number | null;
+  plexEpisodes?: number;
+  imdbRating?: string | null;
+}
+
+export interface Info {
+  configured: boolean;
+  notFound?: boolean;
+  imdbID?: string;
+  imdbRating?: string | null;
+  imdbVotes?: string | null;
+  actors?: string[];
+  director?: string | null;
+  creator?: string | null;
+  genre?: string | null;
+  year?: string | null;
+  plot?: string | null;
+  matchedTitle?: string;
+}
+
+export interface Episode {
+  id: string;
+  series: number | null;
+  number: number | null;
+  name: string;
+  date: string | null;
+  synopsis: string | null;
+  plex: 'plex' | 'guess' | 'none';
+  queued: boolean;
+  downloaded: boolean;
 }
 
 export interface User {

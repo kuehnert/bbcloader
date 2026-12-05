@@ -63,6 +63,18 @@ Update:
 git pull && docker compose pull && docker compose up -d
 ```
 
+### Automatische Updates
+
+`compose.yaml` enthält den Dienst `updater` ([Watchtower](https://github.com/nickfedor/watchtower)).
+Er fragt alle 5 Minuten (`UPDATE_INTERVAL`, in Sekunden) bei ghcr.io nach, ob es für den
+BBC-Loader ein neues Image gibt, zieht es und startet **nur** den `bbcloader`-Container neu
+(erkennbar am Label `com.centurylinklabs.watchtower.enable`). Das VPN bleibt unberührt.
+Ein echtes Push-Verfahren gibt es nicht, weil der Nipogi aus dem Internet nicht erreichbar ist;
+das Nachfragen ist die übliche Lösung dafür. Wer das nicht möchte, löscht den Dienst `updater`.
+
+Auf dem Docker-Host darf dafür `/var/run/docker.sock` an den Container gereicht werden (der
+Dienst braucht das, um Container zu starten).
+
 ## Deployment mit Dockhand
 
 `compose.yaml` funktioniert direkt als Git-Stack in [Dockhand](https://dockhand.pro). Alle Werte
@@ -150,7 +162,12 @@ Mit `PLEX_URL` und `PLEX_TOKEN` gleicht der BBC-Loader mit deiner Plex-Bibliothe
   Filme werden über Titel und Jahr (±1) erkannt, Folgen über Serie, Staffel und Folgennummer.
 * Kurz vor jedem Download wird nochmal geprüft; Treffer bleiben in der Warteschlange mit
   „In Plex ✔ übersprungen“ und werden nicht geladen.
-* „Available Programmes“ markiert Sendungen, die es in Plex schon gibt.
+* „Verfügbar im iPlayer“ zeigt je Sendung, wie viele Folgen es im iPlayer gibt und wie viele davon in
+  Plex liegen (Abgleich über Staffel und Folgennummer; passt nur der Titel, steht dort „vermutlich in
+  Plex“). Die Liste lässt sich nach Genre, Anfangsbuchstabe, Suchbegriff und Plex-Stand filtern.
+  Ein Klick auf „Folgen“ zeigt alle Folgen einer Sendung; vorgewählt sind die, die weder in Plex noch
+  in der Warteschlange sind. Folgen ohne erkennbare Nummer landen ungetaggt in der Warteschlange und
+  müssen dort erst geprüft werden. Die Folgenlisten holt der BBC-Loader einmal täglich im Hintergrund.
 * Unabhängig von Plex wird nie eine Datei überschrieben: existiert der Name schon, heißt die neue
   Datei `… (BBC).mkv`.
 * Videos werden als MKV gespeichert (`VIDEO_FORMAT=mkv`): die BBC-Streams haben Eigenheiten bei
@@ -170,6 +187,14 @@ die aufgerufene Adresse und einen Tipp; dort lässt sich die Verbindung auch neu
 | Verbindung abgelehnt | Der Rechner antwortet, aber Plex nicht: falscher Port oder Plex läuft nicht. |
 | Token ungültig (HTTP 401) | `PLEX_TOKEN` neu auslesen. |
 
+### IMDb-Score und Besetzung
+
+Mit `OMDB_API_KEY` (kostenlos auf <https://www.omdbapi.com/apikey.aspx>, 1000 Abfragen pro Tag) zeigt
+die Folgenübersicht einer Sendung IMDb-Score, Stimmenzahl, Besetzung, Regie und Handlung. Abgefragt
+wird nur, wenn du eine Sendung öffnest; das Ergebnis wird gespeichert (90 Tage, „nicht gefunden“ 7 Tage)
+und der Score erscheint danach auch in der Liste. Die Zuordnung läuft über den Titel und kann bei
+gleichnamigen Sendungen danebenliegen; der Link zur IMDb-Seite hilft beim Prüfen.
+
 ### Hinweise
 
 * yt-dlp wird bei jedem Containerstart aktualisiert (`YTDLP_AUTO_UPDATE`). Wenn Downloads plötzlich
@@ -178,6 +203,23 @@ die aufgerufene Adresse und einen Tipp; dort lässt sich die Verbindung auch neu
 * Backup: `docker run --rm -v bbcloader_data:/data -v "$PWD":/backup alpine cp /data/bbcloader.db /backup/`
 * Filme werden mit „Tagged = nein“ angelegt und müssen vor dem Download in der Oberfläche
   geprüft/bearbeitet werden. Serienfolgen werden automatisch getaggt.
+
+## Beispieldaten sammeln
+
+`backend/bin/collect-samples.js` holt für Sendungen die Rohdaten von der BBC (iBL-API, iPlayer-Seiten),
+optional auch von Plex und OMDb, und legt sie in Dateien ab. Damit lässt sich prüfen, ob Folgenlisten
+und Nummern richtig gelesen werden. Es braucht nur Node 18+, am besten mit britischer IP (VPN):
+
+```bash
+node backend/bin/collect-samples.js                      # fragt nach ID, iPlayer-Link oder Suchbegriff
+node backend/bin/collect-samples.js --search "thatcher"  # erst suchen, dann auswählen
+node backend/bin/collect-samples.js p0abcdef --groups    # ID direkt, dazu die Box-Set-Liste
+PLEX_URL=http://… PLEX_TOKEN=… OMDB_API_KEY=… node backend/bin/collect-samples.js
+```
+
+Ergebnis: `bbc-samples/<id>-<name>/` mit einer `_index.json` (welche Anfrage, welcher Status). Schlüssel
+werden nicht gespeichert. Sinnvoll sind 3–5 verschiedene Sendungen: mehrere Staffeln, eine mit Specials
+oder ohne Nummern, ein Film. Mit `tar czf bbc-samples.tgz bbc-samples` packen.
 
 ## Entwicklung
 
