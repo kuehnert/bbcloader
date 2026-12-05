@@ -1,6 +1,7 @@
 // Knows which films, shows and episodes are already in Plex, so they are not downloaded twice.
 // Configure with PLEX_URL (e.g. http://192.168.168.2:32400) and PLEX_TOKEN.
 const debug = require('./debug');
+const { isoDate, daysApart } = require('./dates');
 
 const CACHE_TIME = 30 * 60 * 1000;
 
@@ -99,7 +100,7 @@ const load = async () => {
     } else if (section.type === 'show') {
       const byKey = new Map();
       for (const s of (await plexGet(`/library/sections/${section.key}/all?type=2`)).Metadata || []) {
-        const show = { year: Number(s.year) || null, episodes: new Map() };
+        const show = { year: Number(s.year) || null, episodes: new Map(), dates: new Map() };
         byKey.set(String(s.ratingKey), show);
         for (const key of new Set([s.title, s.originalTitle].filter(Boolean).map(normalize))) {
           shows.add(key);
@@ -110,7 +111,11 @@ const load = async () => {
         const key = normalize(e.grandparentTitle);
         episodes.add(`${key}|${e.parentIndex}|${e.index}`);
         const show = byKey.get(String(e.grandparentRatingKey)) || showList.get(key)?.[0];
-        if (show) show.episodes.set(`${e.parentIndex}|${e.index}`, normalize(e.title));
+        if (show) {
+          const number = `${e.parentIndex}|${e.index}`;
+          show.episodes.set(number, normalize(e.title));
+          if (e.originallyAvailableAt) show.dates.set(number, String(e.originallyAvailableAt).slice(0, 10));
+        }
       }
     }
   }
@@ -184,6 +189,32 @@ const hasFilm = (title, year) => {
   return !!years && (!year || years.some((y) => !y || Math.abs(y - year) <= 1));
 };
 
+// An episode without season and number (a special, "Christmas Special 2023"): the BBC has no numbering for it,
+// but Plex (TheTVDB) does. If Plex has an episode of the show with the same air date (a day off is fine, time zones),
+// that is it, and it gives the number. Returns Map id -> { series, number }.
+const unnumbered = (e) => e.series == null && !e.label && e.number == null;
+const plexNumbers = (title, episodes, year = null) => {
+  const found = new Map();
+  const show = pickShow(title, year);
+  if (!show || !show.dates.size) return found;
+
+  for (const e of episodes.filter(unnumbered)) {
+    const date = isoDate(e.aired) || isoDate(e.date);
+    if (!date) continue;
+    let candidates = [...show.dates].filter(([, d]) => daysApart(d, date) <= 1);
+    if (candidates.length > 1) {
+      // several on the same days (parts of a special): the one with the same title, else none
+      const name = normalize(e.name);
+      candidates = candidates.filter(([n]) => name.length >= 4 && show.episodes.get(n) === name);
+    }
+    if (candidates.length === 1) {
+      const [series, number] = candidates[0][0].split('|').map(Number);
+      found.set(e.id, { series, number });
+    }
+  }
+  return found;
+};
+
 // Which of the BBC episodes ({ id, series, number, name }) does Plex have?
 // Returns { [id]: 'plex' | 'guess' | 'none' }. 'plex': same season and episode number.
 // 'guess': numbers differ (the BBC files specials and the like differently), but the episode title is the same.
@@ -200,12 +231,14 @@ const matchEpisodes = (title, episodes, year = null) => {
   }
 
   const plexEpisodes = show.episodes;
+  const byDate = plexNumbers(title, episodes, year);
   const titles = new Set([...plexEpisodes.values()].filter(Boolean));
   episodes.forEach((e) => {
     // "Special: Behind the Scenes" is also tried as "Behind the Scenes"
     const names = [e.name, String(e.name || '').split(/:\s+/).slice(1).join(': ')].map(normalize)
       .filter((n) => n.length >= 4 && !/^episode\d*$/.test(n));
     if (e.series != null && e.number != null && plexEpisodes.has(`${e.series}|${e.number}`)) result[e.id] = 'plex';
+    else if (byDate.has(e.id)) result[e.id] = 'plex';
     else if (names.some((n) => titles.has(n))) result[e.id] = 'guess';
     else result[e.id] = 'none';
   });
@@ -237,4 +270,4 @@ const status = () => {
   };
 };
 
-module.exports = { refresh, refreshInBackground, hasDownload, hasTitle, matchEpisodes, describeProgramme, status, normalize };
+module.exports = { refresh, refreshInBackground, plexNumbers, unnumbered, hasDownload, hasTitle, matchEpisodes, describeProgramme, status, normalize };

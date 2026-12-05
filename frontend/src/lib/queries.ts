@@ -196,3 +196,16 @@ export const useCheckUpdate = () => {
     onError,
   });
 };
+
+export const useTestTvdb = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<Status['tvdb']>('/tvdb/test', { method: 'POST' }),
+    onSuccess: (tvdb) => {
+      qc.invalidateQueries({ queryKey: ['status'] });
+      if (tvdb.last?.ok) toast.success('TheTVDB-Key funktioniert.');
+      else toast.error(tvdb.last?.message || 'TheTVDB-Key fehlt.');
+    },
+    onError,
+  });
+};

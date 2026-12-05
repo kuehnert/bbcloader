@@ -11,6 +11,7 @@ const startDownload = require('../utils/startDownload');
 const { isFilm, firstYear, item, runBackfill } = require('../utils/scores');
 const plex = require('../utils/plex');
 const omdb = require('../utils/omdb');
+const numbering = require('../utils/numbering');
 const Info = require('../models/info');
 
 // Adds year, kind, Plex state, episode counts and IMDb data to a programme. Counts are null until the BBC
@@ -64,7 +65,9 @@ router.get('/available/:id/episodes', auth, async (req, res) => {
 
   try {
     await plex.refreshInBackground();
-    const episodes = await getEpisodes(programme.id, req.query.fresh ? 0 : undefined);
+    const fetched = await getEpisodes(programme.id, req.query.fresh ? 0 : undefined);
+    // specials get their Plex / TheTVDB numbers here (needs a request to TheTVDB, so only when the list is opened)
+    const episodes = await numbering.assign(programme, fetched, firstYear(fetched));
     const { programme: described, status } = describe(programme, episodes);
     res.send({
       programme: described,
@@ -117,7 +120,8 @@ router.post('/available/:id/download', auth, async (req, res) => {
   if (!programme) return res.sendStatus(404);
 
   try {
-    const episodes = await getEpisodes(programme.id);
+    const fetched = await getEpisodes(programme.id);
+    const episodes = await numbering.assign(programme, fetched, firstYear(fetched));
     const chosen = episodes.filter((e) => episodeIds.includes(e.id));
     const single = isFilm(programme, episodes);
     const results = [];

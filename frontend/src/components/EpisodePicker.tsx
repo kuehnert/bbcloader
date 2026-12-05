@@ -164,7 +164,10 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
               const key = String(group);
               const selectable = list.filter((e) => !e.queued && !e.downloaded).map((e) => e.id);
               const isOpen = open.has(key);
-              const title = group == null ? (data?.programme.isFilm ? 'Film' : 'Ohne Staffelnummer') : group.startsWith('s') ? `Staffel ${group.slice(1)}` : group.slice(1);
+              const title =
+                group == null
+                  ? data?.programme.isFilm ? 'Film' : 'Ohne Staffelnummer'
+                  : group === 's0' ? 'Specials' : group.startsWith('s') ? `Staffel ${group.slice(1)}` : group.slice(1);
               return (
                 <div key={key}>
                   <div className="sticky top-0 z-10 flex items-center gap-3 bg-panel px-4 py-2 font-bold">
@@ -202,6 +205,11 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
                                   {episodeCode(e.series ?? undefined, e.number ?? undefined) || (e.number != null ? `Episode ${e.number}` : 'Nr. unbekannt')}
                                   {e.name && <span className="ml-2 font-normal">{e.name}</span>}
                                 </span>
+                                {e.numbering && (
+                                  <span className="ml-2 text-[0.85rem] text-muted" title="Die BBC nummeriert diese Episode nicht. Die Nummer stammt von dort, wo Plex sie auch her hat.">
+                                    Nummer {e.numbering === 'tvdb' ? 'von TheTVDB' : 'aus Plex'}
+                                  </span>
+                                )}
                                 {e.date && <span className="ml-2 text-[0.9rem] text-muted">{e.date}</span>}
                                 {b && <span className={cn('ml-2 text-[0.9rem] font-bold', b.tone)}>{b.text}</span>}
                                 {e.synopsis && <span className="mt-0.5 block text-[0.95rem] text-paper/80">{e.synopsis}</span>}

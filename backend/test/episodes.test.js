@@ -1,4 +1,4 @@
-// Run: node --test backend/test   (real iBL responses, trimmed, collected with bin/collect-samples.js)
+// Run: node --test backend/test/*.test.js   (real iBL responses, trimmed, collected with bin/collect-samples.js)
 const test = require('node:test');
 const assert = require('node:assert');
 const path = require('path');

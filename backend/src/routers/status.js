@@ -11,6 +11,7 @@ const progress = require('../utils/progress');
 const omdb = require('../utils/omdb');
 const version = require('../utils/version');
 const fetchAvailable = require('../utils/fetchAvailable');
+const tvdb = require('../utils/tvdb');
 
 // FETCH STATUS
 router.get('/status', auth, async (req, res) => {
@@ -31,6 +32,7 @@ router.get('/status', auth, async (req, res) => {
     omdb: omdb.status(),
     update: version.status(),
     available: fetchAvailable.status(),
+    tvdb: tvdb.status(),
   };
 
   debug(payload);
@@ -44,6 +46,10 @@ router.post('/plex/refresh', auth, async (req, res) => {
 
 router.post('/omdb/test', auth, async (req, res) => {
   res.send(await omdb.test());
+});
+
+router.post('/tvdb/test', auth, async (req, res) => {
+  res.send(await tvdb.test());
 });
 
 router.post('/update/check', auth, async (req, res) => {
