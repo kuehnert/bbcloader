@@ -65,17 +65,13 @@ git pull && docker compose pull && docker compose up -d
 
 ### Automatische Updates
 
-`compose.yaml` enthält den Dienst `updater` ([Watchtower](https://github.com/nickfedor/watchtower)).
-Er fragt alle 5 Minuten (`UPDATE_INTERVAL`, in Sekunden) bei ghcr.io nach, ob es für den
-BBC-Loader ein neues Image gibt, zieht es und startet **nur** den `bbcloader`-Container neu
-(erkennbar am Label `com.centurylinklabs.watchtower.enable`). Das VPN bleibt unberührt.
+Das Image wird bei jedem Push neu gebaut. Wer den BBC-Loader mit [Dockhand](https://dockhand.pro) betreibt,
+schaltet dort beim Container `bbcloader` die automatischen Image-Updates mit einem Zeitplan ein (Cron, z. B.
+`17 3 * * *` für nachts; stündlich wäre `0 * * * *`). Nur den bbcloader, nicht den VPN-Container. Ein Update
+startet den Container neu; ein laufender Download wird danach fortgesetzt.
 *Downloads → Technische Details → Updates* zeigt, welche Version läuft, ob es auf GitHub einen neueren Stand gibt,
 ob das Image dazu schon gebaut ist und wann zuletzt geprüft wurde (alle 15 Minuten, oder per Knopf).
-Ein echtes Push-Verfahren gibt es nicht, weil der Nipogi aus dem Internet nicht erreichbar ist;
-das Nachfragen ist die übliche Lösung dafür. Wer das nicht möchte, löscht den Dienst `updater`.
-
-Auf dem Docker-Host darf dafür `/var/run/docker.sock` an den Container gereicht werden (der
-Dienst braucht das, um Container zu starten).
+Ohne Dockhand: `docker compose pull && docker compose up -d`.
 
 ## Deployment mit Dockhand
 
@@ -189,13 +185,25 @@ die aufgerufene Adresse und einen Tipp; dort lässt sich die Verbindung auch neu
 | Verbindung abgelehnt | Der Rechner antwortet, aber Plex nicht: falscher Port oder Plex läuft nicht. |
 | Token ungültig (HTTP 401) | `PLEX_TOKEN` neu auslesen. |
 
+### Filme im Programm
+
+Neben den Serien (Gruppe `AVAILABLE_GROUPS`, Standard: Box Sets) holt der BBC-Loader die Filme aus der
+Kategorie `AVAILABLE_CATEGORIES` (Standard `films`) und markiert sie als Filme. Welcher Endpunkt der BBC
+dafür der richtige ist, ließ sich nicht prüfen; *Downloads → Technische Details → Programmliste von der BBC*
+zeigt, ob es geklappt hat und sonst den Fehler. Dann hilft `node backend/bin/collect-samples.js --films`:
+das probiert die Endpunkte durch und legt die Antworten ab. Filme werden mit Titel und Jahr aus den BBC-Daten
+angelegt und brauchen keine Prüfung von Hand.
+
 ### IMDb-Score und Besetzung
 
-Mit `OMDB_API_KEY` (kostenlos auf <https://www.omdbapi.com/apikey.aspx>, 1000 Abfragen pro Tag) zeigt
-die Episodenübersicht einer Sendung IMDb-Score, Stimmenzahl, Besetzung, Regie und Handlung. Abgefragt
-wird nur, wenn du eine Sendung öffnest; das Ergebnis wird gespeichert (90 Tage, „nicht gefunden“ 7 Tage)
-und der Score erscheint danach auch in der Liste. Die Zuordnung läuft über den Titel und kann bei
-gleichnamigen Sendungen danebenliegen; der Link zur IMDb-Seite hilft beim Prüfen.
+Mit `OMDB_API_KEY` (kostenlos auf <https://www.omdbapi.com/apikey.aspx>, 1000 Abfragen pro Tag) zeigt das
+Programm IMDb-Score und die wichtigsten Schauspieler und lässt sich nach Score filtern und sortieren. Die
+Werte stammen von OMDb und werden gespeichert (90 Tage, „nicht gefunden“ 7 Tage). Abgefragt wird, was die
+Seite gerade anzeigt, außerdem im Hintergrund langsam der Rest, damit auch unbekannte gute Sendungen
+auffallen. Das Budget: höchstens `OMDB_DAILY_LIMIT` Abfragen am Tag insgesamt (Standard 900), der
+Hintergrund davon bis `OMDB_BACKGROUND_LIMIT` (Standard 600, `0` schaltet ihn aus). Die Zuordnung läuft
+über den Titel und kann bei gleichnamigen Sendungen danebenliegen; in der Detailansicht hilft der Link
+zur IMDb-Seite beim Prüfen.
 
 Unter *Downloads → Technische Details → OMDb* steht, ob der Key im Container ankommt (nur die ersten
 zwei Zeichen und die Länge), ob die letzte Anfrage funktioniert hat, und „Key testen“ prüft ihn sofort.

@@ -147,6 +147,32 @@ function PlexInfo({ plex }: { plex: Status['plex'] }) {
   );
 }
 
+function AvailableInfo({ available }: { available: Status['available'] }) {
+  if (!available.sources.length) return null;
+  const failed = available.sources.some((s) => !s.ok);
+  return (
+    <div className={`mt-6 rounded-lg p-4 ring-1 ${failed ? 'ring-alarm' : 'ring-line'}`}>
+      <h3 className="font-bold text-paper">Programmliste von der BBC</h3>
+      <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-[0.95rem]">
+        {available.at && (
+          <>
+            <dt>Letzter Abruf</dt>
+            <dd className="text-paper">{formatDate(available.at)}</dd>
+          </>
+        )}
+        {available.sources.map((s) => (
+          <div key={s.source} className="contents">
+            <dt>{s.source}</dt>
+            <dd className={s.ok ? 'text-ok' : 'break-all text-alarm'}>
+              {s.ok ? `${s.count} Sendungen, ${s.added} neu` : `Fehler: ${s.error}`}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 function OmdbInfo({ omdb }: { omdb: Status['omdb'] }) {
   const test = useTestOmdb();
   const last = omdb.last;
@@ -170,6 +196,15 @@ function OmdbInfo({ omdb }: { omdb: Status['omdb'] }) {
         </dd>
         {omdb.configured && (
           <>
+            <dt>Abfragen heute</dt>
+            <dd className="text-paper">
+              {omdb.callsToday} von {omdb.dailyLimit}
+              {omdb.backgroundLimit > 0
+                ? `, im Hintergrund bis ${omdb.backgroundLimit} (OMDB_BACKGROUND_LIMIT)`
+                : ', Hintergrund-Suche aus'}
+              {omdb.background.running && ', läuft gerade'}
+              {omdb.background.lastRunAt ? `, zuletzt ${formatDate(omdb.background.lastRunAt)}: ${omdb.background.fetched} geholt` : ''}
+            </dd>
             <dt>Letzte Anfrage</dt>
             <dd className={last ? (last.ok ? 'text-ok' : 'text-alarm') : 'text-paper'}>
               {last ? `${last.message} (${formatDate(last.at)})` : 'noch keine. „Key testen“ prüft ihn sofort.'}
@@ -195,7 +230,7 @@ function UpdateInfo({ update: u }: { update: Status['update'] }) {
           : !u.updateAvailable
             ? 'Aktuell, kein neues Image'
             : u.imageReady
-              ? 'Neues Image ist bereit, der Updater holt es innerhalb weniger Minuten'
+              ? 'Neues Image ist bereit (Dockhand holt es zum nächsten Zeitplan, oder per Hand pull und neu deployen)'
               : 'Neuer Stand auf GitHub, das Image wird noch gebaut';
   const tone = u.ok === false ? 'text-alarm' : u.updateAvailable ? 'text-signal' : 'text-ok';
   return (
@@ -257,6 +292,7 @@ function TechInfo() {
         ))}
       </dl>
       {s.plex.configured && <PlexInfo plex={s.plex} />}
+      <AvailableInfo available={s.available} />
       <OmdbInfo omdb={s.omdb} />
       <UpdateInfo update={s.update} />
     </details>

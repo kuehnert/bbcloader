@@ -98,6 +98,12 @@ for (const column of ['lastError', 'lastErrorHint', 'lastErrorLog', 'lastErrorAt
   if (!columns.includes(column)) db.exec(`ALTER TABLE downloads ADD COLUMN ${column} TEXT`);
 }
 
+const availableColumns = db.prepare('PRAGMA table_info(available)').all().map((c) => c.name);
+if (!availableColumns.includes('kind')) {
+  // 'film' for programmes from the films category, otherwise unknown (decided by the number of episodes)
+  db.exec('ALTER TABLE available ADD COLUMN kind TEXT');
+}
+
 console.log(`SQLite database: ${dbPath}`);
 
 module.exports = db;

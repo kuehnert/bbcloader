@@ -38,9 +38,6 @@ services:
     pull_policy: always
     container_name: bbcloader
     restart: unless-stopped
-    # Picked up by the "updater" service below
-    labels:
-      com.centurylinklabs.watchtower.enable: "true"
     # All internet traffic goes through the VPN container.
     # The NAS share is mounted by the Docker host, so it does not go through the VPN.
     network_mode: "service:vpn"
@@ -65,10 +62,13 @@ services:
       VIDEO_FORMAT: ${VIDEO_FORMAT:-mkv}
       MIN_FREE_GB: ${MIN_FREE_GB:-3}
       AVAILABLE_GROUPS: ${AVAILABLE_GROUPS:-p05pn9jr}
+      AVAILABLE_CATEGORIES: ${AVAILABLE_CATEGORIES:-films}
       PLEX_URL: ${PLEX_URL:-}
       PLEX_TOKEN: ${PLEX_TOKEN:-}
       # IMDb score and cast on request (free key: https://www.omdbapi.com/apikey.aspx)
       OMDB_API_KEY: ${OMDB_API_KEY:-}
+      OMDB_DAILY_LIMIT: ${OMDB_DAILY_LIMIT:-900}
+      OMDB_BACKGROUND_LIMIT: ${OMDB_BACKGROUND_LIMIT:-600}
       DEBUG: ${DEBUG:-false}
       # only for display in the web UI
       NAS_HOST: ${NAS_HOST:-}
@@ -82,23 +82,6 @@ services:
       # Samba share on the NAS: either mounted by Docker (volume "nas" below) or,
       # if MEDIA_PATH is set, a folder where the host has already mounted the share
       - ${MEDIA_PATH:-nas}:/media
-
-  # Fetches a new bbcloader image as soon as one is published and restarts only the bbcloader
-  # container (VPN and everything else on the host stay untouched).
-  # Not wanted? Delete this service.
-  updater:
-    image: nickfedor/watchtower:latest
-    container_name: bbcloader-updater
-    restart: unless-stopped
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
-    environment:
-      TZ: ${TZ:-Europe/Berlin}
-      # only containers with the label above
-      WATCHTOWER_LABEL_ENABLE: "true"
-      WATCHTOWER_CLEANUP: "true"
-      # seconds between checks for a new image
-      WATCHTOWER_POLL_INTERVAL: ${UPDATE_INTERVAL:-300}
 
 volumes:
   # Named volumes by default: with Docker Desktop/Dockhand, relative paths like ./data end up

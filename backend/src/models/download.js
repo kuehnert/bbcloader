@@ -44,6 +44,11 @@ const Download = {
     return fromRow(db.prepare('SELECT * FROM downloads WHERE bbcID = ?').get(bbcID));
   },
 
+  // bbcID -> downloaded (true: finished, false: in the queue or running)
+  states() {
+    return new Map(db.prepare('SELECT bbcID, downloaded FROM downloads').all().map((r) => [r.bbcID, !!r.downloaded]));
+  },
+
   allFilenames() {
     return db.prepare('SELECT filename FROM downloads WHERE filename IS NOT NULL').all().map((r) => r.filename);
   },

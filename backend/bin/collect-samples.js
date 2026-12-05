@@ -7,6 +7,7 @@
 //   node backend/bin/collect-samples.js p0abcdef             ID or iPlayer URL as argument
 //   node backend/bin/collect-samples.js --search "thatcher"  search first, then pick
 //   node backend/bin/collect-samples.js --groups p0abcdef    also the Box Set list (first 20 entries)
+//   node backend/bin/collect-samples.js --films              the film category lists (which endpoint works?)
 //
 // Optional: PLEX_URL + PLEX_TOKEN (the matching Plex show and its episodes) and OMDB_API_KEY.
 // Keys are never written to the files. Output: ./bbc-samples/<id>-<name>/ plus _index.json there.
@@ -152,10 +153,27 @@ const optionalOmdb = async (title, save) => {
   await save('omdb.json', `https://www.omdbapi.com/?apikey=${process.env.OMDB_API_KEY}&t=${encodeURIComponent(title)}&type=series`);
 };
 
+// Which iBL endpoints list the films? (the BBC-Loader tries /categories/films/programmes and /episodes)
+const probeFilms = async () => {
+  console.log('\n=== Film-Kategorie ===');
+  const { save, finish } = makeCollector(path.join(OUT, '_films'));
+  const q = 'rights=web&availability=available&initial_child_count=1&per_page=20&page=1';
+  await save('categories.json', `${IBL}/categories`);
+  await save('category-films.json', `${IBL}/categories/films`);
+  await save('category-films-programmes.json', `${IBL}/categories/films/programmes?${q}`);
+  await save('category-films-episodes.json', `${IBL}/categories/films/episodes?${q}`);
+  await save('category-films-highlights.json', `${IBL}/categories/films/highlights?rights=web`);
+  finish();
+};
+
 const main = async () => {
   const args = process.argv.slice(2);
+  if (args.includes('--films')) {
+    await probeFilms();
+    if (args.length === 1) return console.log(`\nFertig. Ordner: ${OUT}`);
+  }
   const groups = args.includes('--groups');
-  const rest = args.filter((a) => a !== '--groups');
+  const rest = args.filter((a) => a !== '--groups' && a !== '--films');
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const ids = [];
 

@@ -127,7 +127,7 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
       open={!!programme}
       onOpenChange={(o) => !o && onClose()}
       title={programme ? withYear(data?.programme.title ?? programme.title, data?.programme.year ?? programme.year) : ''}
-      description={episodes ? `${episodes.length} Episoden im iPlayer, ${inPlex} davon in Plex.` : undefined}
+      description={episodes ? (data?.programme.isFilm ? (inPlex ? 'Film, schon in Plex.' : 'Film, noch nicht in Plex.') : `${episodes.length} Episoden im iPlayer, ${inPlex} davon in Plex.`) : undefined}
     >
       {programme && <InfoBox key={programme.id} id={programme.id} />}
       {isLoading && <p className="text-muted">Lädt die Episodenliste von der BBC…</p>}
@@ -164,7 +164,7 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
               const key = String(group);
               const selectable = list.filter((e) => !e.queued && !e.downloaded).map((e) => e.id);
               const isOpen = open.has(key);
-              const title = group == null ? 'Ohne Staffelnummer' : group.startsWith('s') ? `Staffel ${group.slice(1)}` : group.slice(1);
+              const title = group == null ? (data?.programme.isFilm ? 'Film' : 'Ohne Staffelnummer') : group.startsWith('s') ? `Staffel ${group.slice(1)}` : group.slice(1);
               return (
                 <div key={key}>
                   <div className="sticky top-0 z-10 flex items-center gap-3 bg-panel px-4 py-2 font-bold">
@@ -225,7 +225,7 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
               onClick={() => programme && download.mutate({ id: programme.id, episodeIds: [...selected] }, { onSuccess: onClose })}
             >
               <DownloadIcon />
-              {selected.size === 1 ? '1 Episode herunterladen' : `${selected.size} Episoden herunterladen`}
+              {data?.programme.isFilm ? 'Film herunterladen' : selected.size === 1 ? '1 Episode herunterladen' : `${selected.size} Episoden herunterladen`}
             </Button>
           </div>
         </>

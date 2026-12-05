@@ -10,6 +10,7 @@ const plex = require('../utils/plex');
 const progress = require('../utils/progress');
 const omdb = require('../utils/omdb');
 const version = require('../utils/version');
+const fetchAvailable = require('../utils/fetchAvailable');
 
 // FETCH STATUS
 router.get('/status', auth, async (req, res) => {
@@ -29,6 +30,7 @@ router.get('/status', auth, async (req, res) => {
     plex: plex.status(),
     omdb: omdb.status(),
     update: version.status(),
+    available: fetchAvailable.status(),
   };
 
   debug(payload);
