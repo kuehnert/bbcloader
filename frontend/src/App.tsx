@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { dehydrate, hydrate, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { Toaster } from 'sonner';
@@ -11,6 +11,35 @@ import Queue from '@/pages/Queue';
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
+});
+
+// Lists are kept in the browser, so after a reload the last state shows at once while the new one is fetched
+const CACHE_KEY = 'query-cache';
+const PERSISTED = ['queue', 'finished', 'available'];
+
+if (getToken()) {
+  try {
+    const saved = localStorage.getItem(CACHE_KEY);
+    if (saved) hydrate(queryClient, JSON.parse(saved));
+  } catch {
+    localStorage.removeItem(CACHE_KEY);
+  }
+}
+
+let saveTimer: ReturnType<typeof setTimeout>;
+queryClient.getQueryCache().subscribe(() => {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    if (!getToken()) return;
+    try {
+      const state = dehydrate(queryClient, {
+        shouldDehydrateQuery: (q) => q.state.status === 'success' && PERSISTED.includes(String(q.queryKey[0])),
+      });
+      localStorage.setItem(CACHE_KEY, JSON.stringify(state));
+    } catch {
+      /* storage full or not available: just no cache */
+    }
+  }, 1000);
 });
 
 const useLoggedIn = () => {
@@ -32,8 +61,9 @@ export default function App() {
         {loggedIn ? (
           <Routes>
             <Route element={<Layout />}>
-              <Route index element={<Queue />} />
-              <Route path="available" element={<Available />} />
+              <Route index element={<Available />} />
+              <Route path="downloads" element={<Queue />} />
+              <Route path="available" element={<Navigate to="/" replace />} />
               <Route path="finished" element={<Finished />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Route>

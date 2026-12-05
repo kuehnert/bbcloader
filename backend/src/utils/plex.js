@@ -140,6 +140,13 @@ const refresh = async (force = false) => {
   return cache.loading;
 };
 
+// For the web pages: use the library we have and renew it in the background when it is old.
+// Only the very first load is waited for, otherwise every page would wait for the whole library to be read again.
+const refreshInBackground = async () => {
+  const pending = refresh();
+  if (!cache.loadedAt) await pending;
+};
+
 // Is this download (film or episode) already in Plex?
 const hasDownload = async (download) => {
   if (!configured()) return false;
@@ -230,4 +237,4 @@ const status = () => {
   };
 };
 
-module.exports = { refresh, hasDownload, hasTitle, matchEpisodes, describeProgramme, status, normalize };
+module.exports = { refresh, refreshInBackground, hasDownload, hasTitle, matchEpisodes, describeProgramme, status, normalize };
