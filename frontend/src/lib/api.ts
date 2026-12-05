@@ -62,6 +62,7 @@ export interface Status {
     backgroundLimit: number;
     background: { running: boolean; lastRunAt: number | null; fetched: number };
   };
+  tvdb: { configured: boolean; keyHint: string | null; last: { ok: boolean; message: string; at: number } | null };
   available: { at: number | null; sources: { source: string; ok: boolean; count?: number; added?: number; error?: string }[] };
   update: {
     version: string | null;
@@ -119,6 +120,8 @@ export interface Episode {
   id: string;
   series: number | null;
   label?: string | null;
+  // where the number of a special came from (the BBC gives none)
+  numbering?: 'plex' | 'tvdb' | null;
   number: number | null;
   name: string;
   date: string | null;

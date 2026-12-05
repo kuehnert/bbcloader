@@ -67,6 +67,9 @@ services:
       PLEX_TOKEN: ${PLEX_TOKEN:-}
       # IMDb score and cast on request (free key: https://www.omdbapi.com/apikey.aspx)
       OMDB_API_KEY: ${OMDB_API_KEY:-}
+      # Standard numbers of specials ("Christmas Special 2023") from TheTVDB, optional
+      TVDB_API_KEY: ${TVDB_API_KEY:-}
+      TVDB_PIN: ${TVDB_PIN:-}
       OMDB_DAILY_LIMIT: ${OMDB_DAILY_LIMIT:-900}
       OMDB_BACKGROUND_LIMIT: ${OMDB_BACKGROUND_LIMIT:-600}
       DEBUG: ${DEBUG:-false}

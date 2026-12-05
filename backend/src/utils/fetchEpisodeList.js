@@ -48,6 +48,8 @@ const toEpisode = (e) => {
     number: number ?? ((series != null || label) && position > 0 ? position : null),
     name,
     date: clean(e.release_date || e.first_broadcast_date) || null,
+    // exact broadcast time (ISO), used to recognise specials by their date
+    aired: e.versions?.[0]?.first_broadcast_date_time || e.release_date_time || null,
     synopsis: clean(e.synopses?.small || e.synopses?.programme_small) || null,
   };
 };

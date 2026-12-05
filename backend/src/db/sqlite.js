@@ -72,6 +72,12 @@ db.exec(`
     fetchedAt INTEGER NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS available_tvdb (
+    id        TEXT PRIMARY KEY,
+    data      TEXT NOT NULL,
+    fetchedAt INTEGER NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS available_info (
     id        TEXT PRIMARY KEY,
     data      TEXT NOT NULL,

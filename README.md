@@ -194,6 +194,18 @@ zeigt, ob es geklappt hat und sonst den Fehler. Dann hilft `node backend/bin/col
 das probiert die Endpunkte durch und legt die Antworten ab. Filme werden mit Titel und Jahr aus den BBC-Daten
 angelegt und brauchen keine Prüfung von Hand.
 
+### Specials ohne Staffel
+
+Die BBC nummeriert Specials („Christmas Special 2023“) nicht, Plex (TheTVDB) schon, meist als Staffel 0 („Specials“).
+Der BBC-Loader sucht die Nummer in dieser Reihenfolge: 1. Hat Plex von der Sendung schon eine Episode mit dem
+gleichen Sendedatum (einen Tag Abweichung erlaubt), ist das sie, und sie zählt als „in Plex“. 2. Sonst fragt er mit
+`TVDB_API_KEY` (v4, optional) TheTVDB nach der Episode mit dem Datum, bei mehreren nach dem Namen. Gefundene
+Episoden erscheinen als `S00E05` mit dem Hinweis „Nummer von TheTVDB“ und werden wie normale Episoden freigegeben.
+Was sich nicht eindeutig zuordnen lässt, bleibt ohne Nummer und muss in den Downloads geprüft werden.
+Den Key vergibt TheTVDB pro Projekt nach Prüfung (kostenlos mit Nennung) oder als Abo-PIN für etwa 12 € im Jahr
+(`TVDB_PIN`); ohne Key funktioniert nur Schritt 1. Gefragt wird nur, wenn du die Episodenliste einer Sendung
+mit solchen Episoden öffnest oder lädst; *Downloads → Technische Details → TheTVDB* zeigt, ob der Key geht.
+
 ### IMDb-Score und Besetzung
 
 Mit `OMDB_API_KEY` (kostenlos auf <https://www.omdbapi.com/apikey.aspx>, 1000 Abfragen pro Tag) zeigt das

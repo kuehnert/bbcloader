@@ -6,7 +6,7 @@ import NowStrip from '@/components/NowStrip';
 import { Button } from '@/components/ui/button';
 import { Confirm } from '@/components/ui/dialog';
 import type { Download, Status } from '@/lib/api';
-import { downloadQueueTxt, useClearDownloads, useDeleteDownload, useQueue, useRefreshPlex, useStatus, useTestOmdb, useCheckUpdate } from '@/lib/queries';
+import { downloadQueueTxt, useClearDownloads, useDeleteDownload, useQueue, useRefreshPlex, useStatus, useTestOmdb, useTestTvdb, useCheckUpdate } from '@/lib/queries';
 import { cn, episodeCode, formatBytes, formatDate } from '@/lib/utils';
 
 function Tag({ tone, children }: { tone: 'wait' | 'info' | 'warn' | 'live'; children: React.ReactNode }) {
@@ -216,6 +216,38 @@ function OmdbInfo({ omdb }: { omdb: Status['omdb'] }) {
   );
 }
 
+function TvdbInfo({ tvdb }: { tvdb: Status['tvdb'] }) {
+  const test = useTestTvdb();
+  const last = tvdb.last;
+  return (
+    <div className={`mt-6 rounded-lg p-4 ring-1 ${last && !last.ok ? 'ring-alarm' : 'ring-line'}`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h3 className="flex-1 font-bold text-paper">TheTVDB (Nummern für Specials)</h3>
+        {tvdb.configured && (
+          <Button size="sm" onClick={() => test.mutate()} disabled={test.isPending}>
+            <RefreshCw className={test.isPending ? 'animate-spin' : ''} />
+            {test.isPending ? 'Teste…' : 'Key testen'}
+          </Button>
+        )}
+      </div>
+      <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-[0.95rem]">
+        <dt>Key hinterlegt</dt>
+        <dd className={tvdb.configured ? 'text-paper' : 'text-muted'}>
+          {tvdb.configured ? `ja, ${tvdb.keyHint}` : 'nein (optional). Ohne Key kennt der BBC-Loader nur die Nummern, die Plex schon hat.'}
+        </dd>
+        {tvdb.configured && (
+          <>
+            <dt>Letzte Anfrage</dt>
+            <dd className={last ? (last.ok ? 'text-ok' : 'text-alarm') : 'text-paper'}>
+              {last ? `${last.message} (${formatDate(last.at)})` : 'noch keine. „Key testen“ prüft ihn sofort.'}
+            </dd>
+          </>
+        )}
+      </dl>
+    </div>
+  );
+}
+
 const shortSha = (sha?: string | null) => (sha ? sha.slice(0, 7) : null);
 
 function UpdateInfo({ update: u }: { update: Status['update'] }) {
@@ -294,6 +326,7 @@ function TechInfo() {
       {s.plex.configured && <PlexInfo plex={s.plex} />}
       <AvailableInfo available={s.available} />
       <OmdbInfo omdb={s.omdb} />
+      <TvdbInfo tvdb={s.tvdb} />
       <UpdateInfo update={s.update} />
     </details>
   );

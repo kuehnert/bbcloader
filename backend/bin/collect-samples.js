@@ -9,7 +9,8 @@
 //   node backend/bin/collect-samples.js --groups p0abcdef    also the Box Set list (first 20 entries)
 //   node backend/bin/collect-samples.js --films              the film category lists (which endpoint works?)
 //
-// Optional: PLEX_URL + PLEX_TOKEN (the matching Plex show and its episodes) and OMDB_API_KEY.
+// Optional: PLEX_URL + PLEX_TOKEN (the matching Plex show and its episodes), OMDB_API_KEY, and
+// TVDB_API_KEY (+ TVDB_PIN) for the TheTVDB search and episode list (numbers of specials).
 // Keys are never written to the files. Output: ./bbc-samples/<id>-<name>/ plus _index.json there.
 const fs = require('fs');
 const path = require('path');
@@ -131,6 +132,7 @@ const collectProgramme = async (id, { groups }) => {
 
   await optionalPlex(name, save);
   await optionalOmdb(name, save);
+  await optionalTvdb(name, save);
   finish();
   console.log(`  ${pages.length} episodes found.`);
 };
@@ -164,6 +166,34 @@ const probeFilms = async () => {
   await save('category-films-episodes.json', `${IBL}/categories/films/episodes?${q}`);
   await save('category-films-highlights.json', `${IBL}/categories/films/highlights?rights=web`);
   finish();
+};
+
+const optionalTvdb = async (title, save) => {
+  const key = (process.env.TVDB_API_KEY || '').trim();
+  if (!key) return console.log('  (TheTVDB skipped: TVDB_API_KEY not set)');
+  const base = 'https://api4.thetvdb.com/v4';
+  let token;
+  try {
+    const res = await fetch(`${base}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apikey: key, ...(process.env.TVDB_PIN ? { pin: process.env.TVDB_PIN.trim() } : {}) }),
+      signal: AbortSignal.timeout(20000),
+    });
+    const body = await res.json().catch(() => ({}));
+    console.log(`  ${res.ok ? 'ok ' : res.status} tvdb login`);
+    token = body.data?.token;
+  } catch (error) {
+    return console.log(`  ERR tvdb login: ${error.cause?.code || error.message}`);
+  }
+  if (!token) return;
+  const headers = { Authorization: `Bearer ${token}` };
+  const found = parse(await save('tvdb-search.json', `${base}/search?query=${encodeURIComponent(title)}&type=series`, { headers }))?.data || [];
+  const id = String(found[0]?.tvdb_id || '').replace(/\D/g, '');
+  if (id) {
+    await save('tvdb-episodes-default.json', `${base}/series/${id}/episodes/default?page=0`, { headers });
+    await save('tvdb-episodes-season0.json', `${base}/series/${id}/episodes/default?page=0&season=0`, { headers });
+  }
 };
 
 const main = async () => {
