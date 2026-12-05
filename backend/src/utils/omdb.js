@@ -73,10 +73,12 @@ const split = (title) => {
 };
 
 const lookup = async (programme, isFilm) => {
-  const { title, year } = split(programme.title);
+  const { title, year: inTitle } = split(programme.title);
+  // the year is only reliable for films: for a series it is the first year available on iPlayer, not the start
+  const year = inTitle || (isFilm ? programme.year : null);
   const types = isFilm ? ['movie', 'series'] : ['series', 'movie'];
   for (const type of types) {
-    const found = await query({ t: title, type, ...(year ? { y: year } : {}) });
+    const found = (year && await query({ t: title, type, y: year })) || await query({ t: title, type });
     if (found) return found;
   }
   return null;

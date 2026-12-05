@@ -5,7 +5,7 @@ import EpisodePicker from '@/components/EpisodePicker';
 import { Input } from '@/components/ui/input';
 import type { Programme } from '@/lib/api';
 import { useAvailable, useRefreshAvailable } from '@/lib/queries';
-import { cn, formatDay } from '@/lib/utils';
+import { cn, formatDay, withYear } from '@/lib/utils';
 
 const PAGE = 40;
 const LETTERS = ['#', ...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
@@ -194,7 +194,7 @@ export default function Available() {
             >
               <div className="min-w-0 flex-1 basis-80">
                 <p className="font-bold">
-                  {p.title}
+                  {withYear(p.title, p.year)}
                   {p.imdbRating && <span className="ml-2 text-[0.9rem] font-normal text-signal" title="IMDb-Score">★ {p.imdbRating}</span>}
                   {p.addedOn === newest && <span className="ml-2 rounded bg-signal px-1.5 py-0.5 text-[0.8rem] text-night">neu</span>}
                   {inPlex(p) && <span className="ml-2 rounded bg-cyan/15 px-1.5 py-0.5 text-[0.8rem] text-cyan">in Plex</span>}

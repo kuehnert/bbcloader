@@ -79,6 +79,8 @@ export interface Programme {
   totalEpisodes?: number | null;
   plexEpisodes?: number;
   imdbRating?: string | null;
+  // first year on iPlayer (release date of the earliest episode), null until the episodes are known
+  year?: number | null;
 }
 
 export interface Info {

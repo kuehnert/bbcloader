@@ -12,25 +12,27 @@ const plex = require('../utils/plex');
 const omdb = require('../utils/omdb');
 const Info = require('../models/info');
 
-// Adds the Plex status and the episode counts (total from the BBC, in Plex) to each programme.
+// Year the programme first appeared: earliest release date of its episodes
+const firstYear = (episodes) => {
+  const years = (episodes || []).map((e) => Number((e.date || '').match(/\d{4}/)?.[0])).filter(Boolean);
+  return years.length ? Math.min(...years) : null;
+};
+
+// Adds year, Plex status and episode counts (total from the BBC, in Plex) to a programme.
 // Counts are null until the BBC episode list has been fetched.
+const describe = (a, episodes, imdbRating = null) => {
+  const year = firstYear(episodes);
+  const { inPlex, plexEpisodes, status } = plex.describeProgramme(a.title, episodes, year);
+  return {
+    programme: { ...a, year, imdbRating, inPlex, totalEpisodes: episodes ? episodes.length : null, plexEpisodes },
+    status,
+  };
+};
+
 const withPlex = (list) => {
   const lists = Episodes.all();
   const ratings = Info.ratings(); // only what has been looked up before
-  return list.map((a) => {
-    const inPlex = plex.hasTitle(a.title);
-    const episodes = lists.get(a.id);
-    const imdbRating = ratings.get(a.id) || null;
-    if (!episodes) return { ...a, inPlex, imdbRating, totalEpisodes: null, plexEpisodes: plex.showEpisodeCount(a.title) };
-    const status = plex.matchEpisodes(a.title, episodes);
-    return {
-      ...a,
-      imdbRating,
-      inPlex: inPlex || Object.values(status).some((s) => s !== 'none'),
-      totalEpisodes: episodes.length,
-      plexEpisodes: Object.values(status).filter((s) => s !== 'none').length,
-    };
-  });
+  return list.map((a) => describe(a, lists.get(a.id), ratings.get(a.id) || null).programme);
 };
 
 router.get('/available', auth, async (req, res) => {
@@ -53,9 +55,9 @@ router.get('/available/:id/episodes', auth, async (req, res) => {
   try {
     await plex.refresh();
     const episodes = await getEpisodes(programme.id, req.query.fresh ? 0 : undefined);
-    const status = plex.matchEpisodes(programme.title, episodes);
+    const { programme: described, status } = describe(programme, episodes);
     res.send({
-      programme,
+      programme: described,
       episodes: episodes.map((e) => {
         const download = Download.findByBbcID(e.id);
         return { ...e, plex: status[e.id], queued: !!download && !download.downloaded, downloaded: !!download && download.downloaded };
@@ -75,7 +77,7 @@ router.get('/available/:id/info', auth, async (req, res) => {
 
   try {
     const episodes = Episodes.get(programme.id)?.episodes;
-    const info = await omdb.getInfo(programme, { isFilm: episodes?.length === 1, force: !!req.query.fresh });
+    const info = await omdb.getInfo({ ...programme, year: firstYear(episodes) }, { isFilm: episodes?.length === 1, force: !!req.query.fresh });
     res.send({ configured: true, ...info });
   } catch (error) {
     console.error(`OMDb ${programme.title}:`, error.message);
