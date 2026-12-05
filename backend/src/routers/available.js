@@ -18,7 +18,7 @@ const Info = require('../models/info');
 // episode list has been fetched. downloads: bbcID -> finished (see Download.states)
 const describe = (a, episodes, summary = null, downloads = new Map()) => {
   const year = firstYear(episodes);
-  const { inPlex, plexEpisodes, status } = plex.describeProgramme(a.title, episodes, year);
+  const { inPlex, plexEpisodes, plexTotal, status } = plex.describeProgramme(a.title, episodes, year);
   // episodes Plex does not have yet, but that are in the queue (or running) or already downloaded
   const missing = episodes && status ? episodes.filter((e) => status[e.id] === 'none') : [];
   return {
@@ -32,6 +32,7 @@ const describe = (a, episodes, summary = null, downloads = new Map()) => {
       inPlex,
       totalEpisodes: episodes ? episodes.length : null,
       plexEpisodes,
+      plexTotal,
       queuedEpisodes: missing.filter((e) => downloads.get(e.id) === false).length,
       loadedEpisodes: missing.filter((e) => downloads.get(e.id) === true).length,
     },

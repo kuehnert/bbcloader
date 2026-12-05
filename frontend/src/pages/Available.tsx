@@ -65,6 +65,7 @@ function Counts({ p }: { p: Programme }) {
   return (
     <span className={cn(done ? 'text-ok' : covered ? 'text-signal' : inPlexCount > 0 ? 'text-cyan' : 'text-muted')}>
       {p.totalEpisodes} {p.totalEpisodes === 1 ? 'Episode' : 'Episoden'}, {inPlexCount} in Plex
+      {inPlexCount === 0 && (p.plexTotal ?? 0) > 0 && ` zuzuordnen (Plex hat ${p.plexTotal} mit anderer Nummerierung)`}
       {queued > 0 && `, ${queued} in Downloads`}
       {loaded > 0 && `, ${loaded} geladen`}
       {done && ' ✔'}
