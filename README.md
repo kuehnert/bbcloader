@@ -204,6 +204,23 @@ gleichnamigen Sendungen danebenliegen; der Link zur IMDb-Seite hilft beim Prüfe
 * Filme werden mit „Tagged = nein“ angelegt und müssen vor dem Download in der Oberfläche
   geprüft/bearbeitet werden. Serienfolgen werden automatisch getaggt.
 
+## Beispieldaten sammeln
+
+`backend/bin/collect-samples.js` holt für Sendungen die Rohdaten von der BBC (iBL-API, iPlayer-Seiten),
+optional auch von Plex und OMDb, und legt sie in Dateien ab. Damit lässt sich prüfen, ob Folgenlisten
+und Nummern richtig gelesen werden. Es braucht nur Node 18+, am besten mit britischer IP (VPN):
+
+```bash
+node backend/bin/collect-samples.js                      # fragt nach ID, iPlayer-Link oder Suchbegriff
+node backend/bin/collect-samples.js --search "thatcher"  # erst suchen, dann auswählen
+node backend/bin/collect-samples.js p0abcdef --groups    # ID direkt, dazu die Box-Set-Liste
+PLEX_URL=http://… PLEX_TOKEN=… OMDB_API_KEY=… node backend/bin/collect-samples.js
+```
+
+Ergebnis: `bbc-samples/<id>-<name>/` mit einer `_index.json` (welche Anfrage, welcher Status). Schlüssel
+werden nicht gespeichert. Sinnvoll sind 3–5 verschiedene Sendungen: mehrere Staffeln, eine mit Specials
+oder ohne Nummern, ein Film. Mit `tar czf bbc-samples.tgz bbc-samples` packen.
+
 ## Entwicklung
 
 ```bash
