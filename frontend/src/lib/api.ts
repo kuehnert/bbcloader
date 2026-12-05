@@ -88,6 +88,8 @@ export interface Programme {
   // null until the BBC episode list has been fetched
   totalEpisodes?: number | null;
   plexEpisodes?: number;
+  // all episodes Plex has of the show, matched to a BBC episode or not (numbering can differ)
+  plexTotal?: number;
   imdbRating?: string | null;
   // first year on iPlayer (release date of the earliest episode), null until the episodes are known
   year?: number | null;
@@ -121,7 +123,7 @@ export interface Episode {
   series: number | null;
   label?: string | null;
   // where the number of a special came from (the BBC gives none)
-  numbering?: 'plex' | 'tvdb' | null;
+  numbering?: 'plex' | 'tvdb' | 'inferred' | null;
   number: number | null;
   name: string;
   date: string | null;

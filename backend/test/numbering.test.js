@@ -16,7 +16,7 @@ global.fetch = async (url, opts = {}) => {
   const u = String(url);
   if (u.startsWith('http://plex.test')) {
     if (u.endsWith('/library/sections')) return json({ MediaContainer: { Directory: [{ type: 'show', key: '1' }] } });
-    if (u.includes('type=2')) return json({ MediaContainer: { Metadata: [{ title: 'Beyond Paradise', year: 2023, ratingKey: '9' }] } });
+    if (u.includes('type=2')) return json({ MediaContainer: { Metadata: [{ title: 'Beyond Paradise', year: 2023, ratingKey: '9' }, { title: 'Empty Show', year: 2021, ratingKey: '10' }] } });
     if (u.includes('type=4')) {
       const base = { grandparentTitle: 'Beyond Paradise', grandparentRatingKey: '9' };
       return json({ MediaContainer: { Metadata: [
@@ -93,4 +93,28 @@ test('several specials with the same name: the year decides when the date does n
   assert.deepStrictEqual(m.get('b'), { series: 0, number: 1 });
   // no year, no date: four Christmas specials fit, so no guess
   assert.strictEqual(tvdb.matchSpecials([ep('c', 'Christmas Special', null)], remote).size, 0);
+});
+
+test('a show without episodes in Plex is not "in Plex"; one whose numbering differs is, with 0 matches', async () => {
+  plexHasSpecial = true;
+  await plex.refresh(true);
+  const eps = [{ id: 'x1', series: 1, number: 1, name: 'One' }, { id: 'x2', series: 1, number: 2, name: 'Two' }];
+  const empty = plex.describeProgramme('Empty Show', eps, 2021);
+  assert.deepStrictEqual([empty.inPlex, empty.plexEpisodes, empty.plexTotal], [false, 0, 0]);
+  // Beyond Paradise: Plex has episodes, but none that fit these numbers
+  const other = plex.describeProgramme('Beyond Paradise', [{ id: 'y', series: 5, number: 9, name: 'Nothing' }, { id: 'z', series: 5, number: 10, name: 'Else' }], 2023);
+  assert.strictEqual(other.inPlex, true);
+  assert.strictEqual(other.plexEpisodes, 0);
+  assert.ok(other.plexTotal > 0);
+});
+
+test('parts of one story: the parts without a date match follow the offset of the ones that matched', async () => {
+  const numbers = new Map([['a', { series: 6, number: 1 }], ['b', { series: 6, number: 2 }]]);
+  const eps = ['a', 'b', 'c', 'd'].map((id, i) => ({ id, series: null, label: null, number: null, name: `The Ink Black Heart: Episode ${i + 1}` }));
+  // access via assign with TheTVDB off: nothing to anchor, nothing invented
+  const none = await numbering.assign({ id: 'x', title: 'Unknown Show' }, eps, 2017, { useTvdb: false });
+  assert.ok(none.every((e) => e.number == null));
+  assert.ok(numbering.inferParts, 'inferParts is exported');
+  numbering.inferParts(eps, numbers);
+  assert.deepStrictEqual([numbers.get('c'), numbers.get('d')].map((n) => [n.series, n.number, n.numbering]), [[6, 3, 'inferred'], [6, 4, 'inferred']]);
 });

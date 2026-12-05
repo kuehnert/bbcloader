@@ -245,15 +245,19 @@ const matchEpisodes = (title, episodes, year = null) => {
   return result;
 };
 
-// Plex state of a programme, for the list: { inPlex, plexEpisodes, status }
+// Plex state of a programme, for the list: { inPlex, plexEpisodes, plexTotal, status }
+// plexTotal: how many episodes Plex has of the show, whether or not they match a BBC episode (numbering can differ).
+// A show without any episode in Plex does not count as "in Plex".
 const describeProgramme = (title, episodes, year = null) => {
+  const show = pickShow(title, year);
+  const plexTotal = show ? show.episodes.size : 0;
   if (!episodes) {
     // episode list not fetched yet: a film or a show of that name counts
-    return { inPlex: hasTitle(title), plexEpisodes: pickShow(title, year)?.episodes.size || 0, status: null };
+    return { inPlex: plexTotal > 0 || cache.movies.has(normalize(title)), plexEpisodes: plexTotal, plexTotal, status: null };
   }
   const status = matchEpisodes(title, episodes, year);
   const plexEpisodes = Object.values(status).filter((v) => v !== 'none').length;
-  return { inPlex: episodes.length === 1 ? plexEpisodes > 0 : !!pickShow(title, year), plexEpisodes, status };
+  return { inPlex: episodes.length === 1 ? plexEpisodes > 0 : plexTotal > 0, plexEpisodes, plexTotal, status };
 };
 
 const status = () => {
