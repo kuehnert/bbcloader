@@ -14,6 +14,12 @@ const letterOf = (title: string) => {
   return c >= 'A' && c <= 'Z' ? c : '#';
 };
 
+type Kind = 'all' | 'series' | 'films';
+// A programme with exactly one episode is a film. While the episodes are unknown it counts as both.
+const isFilm = (p: Programme) => p.totalEpisodes === 1;
+const kindMatches = (p: Programme, kind: Kind) =>
+  kind === 'all' || (kind === 'films' ? isFilm(p) || p.totalEpisodes == null : !isFilm(p));
+
 type PlexFilter = 'all' | 'partial' | 'none' | 'complete';
 const complete = (p: Programme) => p.totalEpisodes != null && p.totalEpisodes > 0 && (p.plexEpisodes ?? 0) >= p.totalEpisodes;
 const inPlex = (p: Programme) => !!p.inPlex || (p.plexEpisodes ?? 0) > 0;
@@ -29,6 +35,9 @@ function Counts({ p }: { p: Programme }) {
     return <span>{count > 0 ? `${count} Episoden in Plex, Gesamtzahl wird noch ermittelt` : 'Episodenzahl wird noch ermittelt'}</span>;
   }
   const done = complete(p);
+  if (isFilm(p)) {
+    return <span className={cn(done && 'text-ok')}>{done ? 'Film, in Plex ✔' : 'Film, noch nicht in Plex'}</span>;
+  }
   return (
     <span className={cn(done ? 'text-ok' : count > 0 && 'text-cyan')}>
       {p.totalEpisodes} {p.totalEpisodes === 1 ? 'Episode' : 'Episoden'} im iPlayer, {count} in Plex
@@ -59,6 +68,7 @@ export default function Available() {
   const [query, setQuery] = useState('');
   const [onlyNew, setOnlyNew] = useState(false);
   const [plexFilter, setPlexFilter] = useState<PlexFilter>('all');
+  const [kind, setKind] = useState<Kind>('all');
   const [genre, setGenre] = useState('');
   const [letter, setLetter] = useState('');
   const [picked, setPicked] = useState<Programme | null>(null);
@@ -71,6 +81,7 @@ export default function Available() {
     const q = query.trim().toLowerCase();
     return (data || []).filter(
       (p) =>
+        kindMatches(p, kind) &&
         (!onlyNew || p.addedOn === newest) &&
         (plexFilter === 'all' ||
           (plexFilter === 'partial' && partial(p)) ||
@@ -79,7 +90,7 @@ export default function Available() {
         (!genre || p.categories.includes(genre)) &&
         (!q || p.title.toLowerCase().includes(q) || p.categories.some((c) => c.toLowerCase().includes(q))),
     );
-  }, [data, query, onlyNew, plexFilter, genre, newest]);
+  }, [data, query, kind, onlyNew, plexFilter, genre, newest]);
   const letters = useMemo(() => new Set(matching.map((p) => letterOf(p.title))), [matching]);
   const filtered = useMemo(() => (letter ? matching.filter((p) => letterOf(p.title) === letter) : matching), [matching, letter]);
 
@@ -88,7 +99,7 @@ export default function Available() {
       <div className="flex flex-wrap items-end gap-4">
         <div className="flex-1">
           <h1 id="available-heading" className="text-3xl font-bold">
-            Verfügbar im iPlayer
+            Programm
           </h1>
           <p className="mt-1 text-muted">
             Box Sets der BBC, einmal täglich aktualisiert.
@@ -101,7 +112,27 @@ export default function Available() {
         </Button>
       </div>
 
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className="mt-6 inline-flex rounded-md ring-1 ring-line" role="group" aria-label="Serien oder Filme">
+        {(['all', 'series', 'films'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={kind === k}
+            onClick={() => {
+              setKind(k);
+              setShown(PAGE);
+            }}
+            className={cn(
+              'h-11 cursor-pointer px-5 font-bold first:rounded-l-md last:rounded-r-md',
+              kind === k ? 'bg-signal text-night' : 'bg-panel text-paper hover:bg-line',
+            )}
+          >
+            {k === 'all' ? 'Alle' : k === 'series' ? 'Serien' : 'Filme'}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-4 flex flex-wrap gap-3">
         <div className="relative min-w-64 flex-1">
           <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
           <Input

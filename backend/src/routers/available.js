@@ -36,7 +36,7 @@ const withPlex = (list) => {
 };
 
 router.get('/available', auth, async (req, res) => {
-  await plex.refresh();
+  await plex.refreshInBackground();
   res.send(withPlex(Available.findAll()));
 });
 
@@ -53,7 +53,7 @@ router.get('/available/:id/episodes', auth, async (req, res) => {
   if (!programme) return res.sendStatus(404);
 
   try {
-    await plex.refresh();
+    await plex.refreshInBackground();
     const episodes = await getEpisodes(programme.id, req.query.fresh ? 0 : undefined);
     const { programme: described, status } = describe(programme, episodes);
     res.send({

@@ -137,7 +137,10 @@ export const getToken = () => {
 
 export const setToken = (token: string | null) => {
   if (token) localStorage.setItem(TOKEN_KEY, token);
-  else localStorage.removeItem(TOKEN_KEY);
+  else {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem('query-cache');
+  }
   window.dispatchEvent(new Event('auth-change'));
 };
 

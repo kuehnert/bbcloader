@@ -56,11 +56,12 @@ const status = () => {
 };
 
 // Reason why there is not enough space to start a download, or null
-const lowSpace = () => {
-  const s = status();
+const lowSpaceFrom = (s) => {
   const checks = [['Download-Ordner', s.downloads], ['Datenbank-Ordner', s.data], ['NAS (Serien)', s.tv], ['NAS (Filme)', s.movies]];
   const full = checks.find(([, v]) => v && v.free < MIN_FREE);
   return full ? `${full[0]}: nur noch ${gb(full[1].free)} frei (mindestens ${gb(MIN_FREE)} nötig)` : null;
 };
 
-module.exports = { space, cleanDownloadDir, status, lowSpace, gb };
+const lowSpace = () => lowSpaceFrom(status());
+
+module.exports = { space, cleanDownloadDir, status, lowSpace, lowSpaceFrom, gb, MIN_FREE };

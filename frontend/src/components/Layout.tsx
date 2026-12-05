@@ -7,8 +7,8 @@ import { useStatus } from '@/lib/queries';
 import { cn } from '@/lib/utils';
 
 const nav = [
-  { to: '/', label: 'Warteschlange', end: true },
-  { to: '/available', label: 'Verfügbar' },
+  { to: '/', label: 'Programm', end: true },
+  { to: '/downloads', label: 'Downloads' },
   { to: '/finished', label: 'Fertig' },
 ];
 
@@ -48,7 +48,7 @@ export function StatusIndicators() {
         <Indicator
           ok={s.plex.ok}
           label="Plex"
-          title={s.plex.ok ? `${s.plex.films} Filme, ${s.plex.shows} Serien in Plex` : s.plex.error ? `Plex: ${s.plex.error.message}. Details unter Warteschlange, Technische Details.` : 'Plex wird geladen'}
+          title={s.plex.ok ? `${s.plex.films} Filme, ${s.plex.shows} Serien in Plex` : s.plex.error ? `Plex: ${s.plex.error.message}. Details unter Downloads, Technische Details.` : 'Plex wird geladen'}
         />
       )}
     </div>

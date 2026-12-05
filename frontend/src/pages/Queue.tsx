@@ -280,7 +280,7 @@ export default function Queue() {
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <div className="flex-1">
             <h2 id="queue-heading" className="text-2xl font-bold">
-              Warteschlange
+              Downloads
             </h2>
             {queue && queue.length > 0 && (
               <p className="text-muted">

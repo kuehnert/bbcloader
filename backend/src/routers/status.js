@@ -2,24 +2,24 @@ const express = require('express');
 const router = new express.Router();
 const auth = require('../middleware/auth');
 const startDownload = require('../utils/startDownload');
-const { shareAvailable, getEnv } = require('../utils/shareAvailable');
+const { getEnv } = require('../utils/shareAvailable');
+const volumes = require('../utils/volumes');
 const debug = require('../utils/debug');
 const { checkPublicIP } = require('../utils/publicIP');
 const plex = require('../utils/plex');
 const progress = require('../utils/progress');
-const diskSpace = require('../utils/diskSpace');
 const omdb = require('../utils/omdb');
 const version = require('../utils/version');
 
 // FETCH STATUS
 router.get('/status', auth, async (req, res) => {
-  const { ip, country } = await checkPublicIP();
+  const [{ ip, country }, vol] = await Promise.all([checkPublicIP(), volumes.get()]);
   const payload = {
     currentDownload: global.currentDownload,
     progress: global.currentDownload ? progress.get() : null,
-    disk: diskSpace.status(),
-    lowSpace: diskSpace.lowSpace(),
-    shareAvailable: shareAvailable(),
+    disk: vol.disk,
+    lowSpace: vol.lowSpace,
+    shareAvailable: vol.shareAvailable,
     lastUpdate: new Date(),
     downloadsActive: global.downloadsActive,
     env: getEnv(),
