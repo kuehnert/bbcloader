@@ -5,7 +5,7 @@ import { Dialog } from '@/components/ui/dialog';
 import type { Episode, Programme } from '@/lib/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useDownloadEpisodes, useEpisodes, useInfo } from '@/lib/queries';
-import { cn, episodeCode } from '@/lib/utils';
+import { cn, episodeCode, withYear } from '@/lib/utils';
 
 function InfoBox({ id }: { id: string }) {
   const { data, isLoading, error } = useInfo(id);
@@ -126,7 +126,7 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
       wide
       open={!!programme}
       onOpenChange={(o) => !o && onClose()}
-      title={programme?.title ?? ''}
+      title={programme ? withYear(data?.programme.title ?? programme.title, data?.programme.year ?? programme.year) : ''}
       description={episodes ? `${episodes.length} Episoden im iPlayer, ${inPlex} davon in Plex.` : undefined}
     >
       {programme && <InfoBox key={programme.id} id={programme.id} />}

@@ -4,7 +4,7 @@ const debug = require('./debug');
 
 const CACHE_TIME = 30 * 60 * 1000;
 
-let cache = { movies: new Map(), shows: new Set(), episodes: new Set(), showEpisodes: new Map(), loadedAt: 0, error: null, loading: null };
+let cache = { movies: new Map(), shows: new Set(), episodes: new Set(), showList: new Map(), loadedAt: 0, error: null, loading: null };
 
 // "Thatcher: A Very British Revolution" and "thatcher-a-very-british-revolution" become the same key
 const normalize = (title = '') => String(title)
@@ -83,8 +83,9 @@ const load = async () => {
   const movies = new Map();
   const shows = new Set();
   const episodes = new Set();
-  // show -> "season|episode" -> normalized episode title
-  const showEpisodes = new Map();
+  // normalized title -> shows with that title (a remake can share the title): { year, episodes }
+  // where episodes maps "season|episode" -> normalized episode title
+  const showList = new Map();
 
   const sections = (await plexGet('/library/sections')).Directory || [];
   for (const section of sections) {
@@ -96,20 +97,25 @@ const load = async () => {
         }
       }
     } else if (section.type === 'show') {
+      const byKey = new Map();
       for (const s of (await plexGet(`/library/sections/${section.key}/all?type=2`)).Metadata || []) {
-        shows.add(normalize(s.title));
-        if (s.originalTitle) shows.add(normalize(s.originalTitle));
+        const show = { year: Number(s.year) || null, episodes: new Map() };
+        byKey.set(String(s.ratingKey), show);
+        for (const key of new Set([s.title, s.originalTitle].filter(Boolean).map(normalize))) {
+          shows.add(key);
+          showList.set(key, [...(showList.get(key) || []), show]);
+        }
       }
       for (const e of (await plexGet(`/library/sections/${section.key}/all?type=4`)).Metadata || []) {
-        const show = normalize(e.grandparentTitle);
-        episodes.add(`${show}|${e.parentIndex}|${e.index}`);
-        if (!showEpisodes.has(show)) showEpisodes.set(show, new Map());
-        showEpisodes.get(show).set(`${e.parentIndex}|${e.index}`, normalize(e.title));
+        const key = normalize(e.grandparentTitle);
+        episodes.add(`${key}|${e.parentIndex}|${e.index}`);
+        const show = byKey.get(String(e.grandparentRatingKey)) || showList.get(key)?.[0];
+        if (show) show.episodes.set(`${e.parentIndex}|${e.index}`, normalize(e.title));
       }
     }
   }
 
-  return { movies, shows, episodes, showEpisodes };
+  return { movies, shows, episodes, showList };
 };
 
 // Loads the Plex library (cached), never throws
@@ -158,24 +164,35 @@ const hasTitle = (title) => {
   return cache.shows.has(key) || cache.movies.has(key);
 };
 
-// Number of episodes Plex has of a show
-const showEpisodeCount = (title) => cache.showEpisodes.get(normalize(title))?.size || 0;
+// The show in Plex for a title; with several of the same name (remakes) the one whose year is closest
+const pickShow = (title, year) => {
+  const candidates = cache.showList.get(normalize(title)) || [];
+  if (!year || candidates.length < 2) return candidates[0] || null;
+  return [...candidates].sort((a, b) => Math.abs((a.year || 0) - year) - Math.abs((b.year || 0) - year))[0];
+};
+
+// Is there a film with this title (and about this year) in Plex?
+const hasFilm = (title, year) => {
+  const years = cache.movies.get(normalize(title));
+  return !!years && (!year || years.some((y) => !y || Math.abs(y - year) <= 1));
+};
 
 // Which of the BBC episodes ({ id, series, number, name }) does Plex have?
 // Returns { [id]: 'plex' | 'guess' | 'none' }. 'plex': same season and episode number.
 // 'guess': numbers differ (the BBC files specials and the like differently), but the episode title is the same.
-const matchEpisodes = (title, episodes) => {
-  const key = normalize(title);
-  const plexEpisodes = cache.showEpisodes.get(key);
+// A programme with a single episode is a film and is looked up among the films, a series only among the shows,
+// so a film does not make a series of the same name look as if it was in Plex.
+const matchEpisodes = (title, episodes, year = null) => {
+  const show = pickShow(title, year);
   const result = {};
 
-  if (!plexEpisodes) {
-    // a film has no episodes in Plex, but may be in the movie library
-    const film = episodes.length === 1 && cache.movies.has(key);
+  if (!show) {
+    const film = episodes.length === 1 && hasFilm(title, year);
     episodes.forEach((e) => { result[e.id] = film ? 'plex' : 'none'; });
     return result;
   }
 
+  const plexEpisodes = show.episodes;
   const titles = new Set([...plexEpisodes.values()].filter(Boolean));
   episodes.forEach((e) => {
     // "Special: Behind the Scenes" is also tried as "Behind the Scenes"
@@ -186,6 +203,17 @@ const matchEpisodes = (title, episodes) => {
     else result[e.id] = 'none';
   });
   return result;
+};
+
+// Plex state of a programme, for the list: { inPlex, plexEpisodes, status }
+const describeProgramme = (title, episodes, year = null) => {
+  if (!episodes) {
+    // episode list not fetched yet: a film or a show of that name counts
+    return { inPlex: hasTitle(title), plexEpisodes: pickShow(title, year)?.episodes.size || 0, status: null };
+  }
+  const status = matchEpisodes(title, episodes, year);
+  const plexEpisodes = Object.values(status).filter((v) => v !== 'none').length;
+  return { inPlex: episodes.length === 1 ? plexEpisodes > 0 : !!pickShow(title, year), plexEpisodes, status };
 };
 
 const status = () => {
@@ -202,4 +230,4 @@ const status = () => {
   };
 };
 
-module.exports = { refresh, hasDownload, hasTitle, showEpisodeCount, matchEpisodes, status, normalize };
+module.exports = { refresh, hasDownload, hasTitle, matchEpisodes, describeProgramme, status, normalize };

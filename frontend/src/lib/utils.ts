@@ -42,3 +42,7 @@ export const formatDuration = (seconds?: number | null) => {
 };
 
 export const formatPercent = (value: number) => `${nf(value < 10 ? 1 : 0).format(value)} %`;
+
+// "Atlantis" + 2013 -> "Atlantis (2013)"; leaves titles alone that already end in a year
+export const withYear = (title: string, year?: number | null) =>
+  year && !/\(\d{4}\)\s*$/.test(title) ? `${title} (${year})` : title;
