@@ -74,3 +74,23 @@ test('matching by name only, and no guess when it is ambiguous', () => {
   const same = [{ s: 1, n: 1, name: 'A Name', aired: null }, { s: 2, n: 1, name: 'A Name', aired: null }];
   assert.strictEqual(tvdb.matchSpecials([{ id: 'y', series: null, number: null, name: 'A Name' }], same).size, 0);
 });
+
+test('several specials with the same name: the year decides when the date does not fit', () => {
+  const tvdb = require('../src/utils/tvdb');
+  // the real list of Beyond Paradise
+  const remote = [
+    { s: 0, n: 1, name: 'Christmas Special 2023', aired: '2023-12-24' },
+    { s: 0, n: 2, name: 'Christmas Special 2024', aired: '2024-12-27' },
+    { s: 0, n: 3, name: 'Comic Relief Special 2025: Not Going Beyond Paradise', aired: '2025-03-21' },
+    { s: 0, n: 4, name: 'Christmas Special 2025', aired: '2025-12-21' },
+  ];
+  const ep = (id, name, date) => ({ id, series: null, number: null, name, date, aired: null });
+  const m = tvdb.matchSpecials([
+    ep('a', 'Christmas Special 2024', '2 Jan 2025'), // iPlayer date a week late: name and year decide
+    ep('b', 'Christmas Special 2023', '25 Dec 2023'), // a day off
+  ], remote);
+  assert.deepStrictEqual(m.get('a'), { series: 0, number: 2 });
+  assert.deepStrictEqual(m.get('b'), { series: 0, number: 1 });
+  // no year, no date: four Christmas specials fit, so no guess
+  assert.strictEqual(tvdb.matchSpecials([ep('c', 'Christmas Special', null)], remote).size, 0);
+});
