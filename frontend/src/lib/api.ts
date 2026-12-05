@@ -123,7 +123,7 @@ export interface Episode {
   series: number | null;
   label?: string | null;
   // where the number of a special came from (the BBC gives none)
-  numbering?: 'plex' | 'tvdb' | null;
+  numbering?: 'plex' | 'tvdb' | 'inferred' | null;
   number: number | null;
   name: string;
   date: string | null;

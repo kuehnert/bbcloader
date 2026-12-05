@@ -207,7 +207,7 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
                                 </span>
                                 {e.numbering && (
                                   <span className="ml-2 text-[0.85rem] text-muted" title="Die BBC nummeriert diese Episode nicht. Die Nummer stammt von dort, wo Plex sie auch her hat.">
-                                    Nummer {e.numbering === 'tvdb' ? 'von TheTVDB' : 'aus Plex'}
+                                    Nummer {e.numbering === 'tvdb' ? 'von TheTVDB' : e.numbering === 'inferred' ? 'abgeleitet (Teil der Folge)' : 'aus Plex'}
                                   </span>
                                 )}
                                 {e.date && <span className="ml-2 text-[0.9rem] text-muted">{e.date}</span>}
