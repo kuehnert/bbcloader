@@ -5,19 +5,65 @@ const Info = require('../models/info');
 const MAX_AGE = 90 * 24 * 60 * 60 * 1000;
 const NOT_FOUND_AGE = 7 * 24 * 60 * 60 * 1000;
 
-const configured = () => !!process.env.OMDB_API_KEY;
+// Tolerates spaces and quotes around the key (a common slip in .env files and stack variables)
+const apiKey = () => (process.env.OMDB_API_KEY || '').trim().replace(/^["']|["']$/g, '').trim();
+
+const configured = () => !!apiKey();
+
+// What the last request to OMDb showed, for the technical details
+let last = null;
+const remember = (ok, message) => { last = { ok, message, at: Date.now() }; };
 
 const na = (v) => (v && v !== 'N/A' ? v : null);
 
 const query = async (params) => {
   const url = new URL('https://www.omdbapi.com/');
-  Object.entries({ ...params, apikey: process.env.OMDB_API_KEY, plot: 'short' }).forEach(([k, v]) => url.searchParams.set(k, v));
-  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
-  const data = await res.json().catch(() => ({}));
-  if (data.Response === 'True') return data;
-  if (res.status === 401 || /api key/i.test(data.Error || '')) throw new Error(`OMDb: ${data.Error || 'Key ungültig'}`);
-  if (/limit/i.test(data.Error || '')) throw new Error('OMDb: Tageslimit erreicht');
+  Object.entries({ ...params, apikey: apiKey(), plot: 'short' }).forEach(([k, v]) => url.searchParams.set(k, v));
+  let res;
+  let data;
+  try {
+    res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+    data = await res.json().catch(() => ({}));
+  } catch (error) {
+    const message = `OMDb nicht erreichbar: ${error.cause?.code || error.message}`;
+    remember(false, message);
+    throw new Error(message);
+  }
+  if (data.Response === 'True') {
+    remember(true, 'Key funktioniert');
+    return data;
+  }
+  const error = data.Error || `HTTP ${res.status}`;
+  if (res.status === 401 || /api key|no api key|invalid/i.test(error) && !/not found/i.test(error)) {
+    const message = `OMDb lehnt den Key ab: ${error}`;
+    remember(false, message);
+    throw new Error(message);
+  }
+  if (/limit/i.test(error)) {
+    remember(false, 'Tageslimit erreicht (der Key an sich funktioniert)');
+    throw new Error('OMDb: Tageslimit erreicht');
+  }
+  remember(true, 'Key funktioniert (kein Treffer für diese Anfrage)');
   return null;
+};
+
+// Asks OMDb for a known film, to find out whether the key works
+const test = async () => {
+  if (!configured()) return status();
+  try {
+    await query({ i: 'tt0111161' });
+  } catch (error) { /* recorded by query() */ }
+  return status();
+};
+
+const status = () => {
+  const key = apiKey();
+  return {
+    configured: !!key,
+    // only enough to recognise it, never the whole key
+    keyHint: key ? `${key.slice(0, 2)}… (${key.length} Zeichen)` : null,
+    last,
+  };
 };
 
 // "Thatcher: A Very British Revolution (2019)" -> title and year
@@ -64,4 +110,4 @@ const getInfo = async (programme, { isFilm = false, force = false } = {}) => {
   return Info.get(programme.id);
 };
 
-module.exports = { configured, getInfo };
+module.exports = { configured, getInfo, status, test };

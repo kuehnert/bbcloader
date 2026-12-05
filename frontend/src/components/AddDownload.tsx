@@ -62,7 +62,7 @@ export default function AddDownload() {
         Sendung hinzufügen
       </h2>
       <p className="mt-1 text-muted">
-        Link einer Folge, eines Films oder einer ganzen Serie einfügen oder hierher ziehen.
+        Link einer Episode, eines Films oder einer ganzen Serie einfügen oder hierher ziehen.
       </p>
       <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row">
         <Input

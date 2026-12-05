@@ -69,6 +69,8 @@ git pull && docker compose pull && docker compose up -d
 Er fragt alle 5 Minuten (`UPDATE_INTERVAL`, in Sekunden) bei ghcr.io nach, ob es für den
 BBC-Loader ein neues Image gibt, zieht es und startet **nur** den `bbcloader`-Container neu
 (erkennbar am Label `com.centurylinklabs.watchtower.enable`). Das VPN bleibt unberührt.
+*Technische Details → Updates* zeigt, welche Version läuft, ob es auf GitHub einen neueren Stand gibt,
+ob das Image dazu schon gebaut ist und wann zuletzt geprüft wurde (alle 15 Minuten, oder per Knopf).
 Ein echtes Push-Verfahren gibt es nicht, weil der Nipogi aus dem Internet nicht erreichbar ist;
 das Nachfragen ist die übliche Lösung dafür. Wer das nicht möchte, löscht den Dienst `updater`.
 
@@ -158,16 +160,16 @@ Docker die alten Optionen weiter: `docker volume rm bbcloader_nas`.
 
 Mit `PLEX_URL` und `PLEX_TOKEN` gleicht der BBC-Loader mit deiner Plex-Bibliothek ab:
 
-* Filme und Folgen, die Plex schon hat, werden beim Hinzufügen abgelehnt („bereits in Plex“).
-  Filme werden über Titel und Jahr (±1) erkannt, Folgen über Serie, Staffel und Folgennummer.
+* Filme und Episoden, die Plex schon hat, werden beim Hinzufügen abgelehnt („bereits in Plex“).
+  Filme werden über Titel und Jahr (±1) erkannt, Episoden über Serie, Staffel und Episodennummer.
 * Kurz vor jedem Download wird nochmal geprüft; Treffer bleiben in der Warteschlange mit
   „In Plex ✔ übersprungen“ und werden nicht geladen.
-* „Verfügbar im iPlayer“ zeigt je Sendung, wie viele Folgen es im iPlayer gibt und wie viele davon in
-  Plex liegen (Abgleich über Staffel und Folgennummer; passt nur der Titel, steht dort „vermutlich in
+* „Verfügbar im iPlayer“ zeigt je Sendung, wie viele Episoden es im iPlayer gibt und wie viele davon in
+  Plex liegen (Abgleich über Staffel und Episodennummer; passt nur der Titel, steht dort „vermutlich in
   Plex“). Die Liste lässt sich nach Genre, Anfangsbuchstabe, Suchbegriff und Plex-Stand filtern.
-  Ein Klick auf „Folgen“ zeigt alle Folgen einer Sendung; vorgewählt sind die, die weder in Plex noch
-  in der Warteschlange sind. Folgen ohne erkennbare Nummer landen ungetaggt in der Warteschlange und
-  müssen dort erst geprüft werden. Die Folgenlisten holt der BBC-Loader einmal täglich im Hintergrund.
+  Ein Klick auf eine Sendung zeigt alle Episoden einer Sendung; vorgewählt sind die, die weder in Plex noch
+  in der Warteschlange sind. Episoden ohne erkennbare Nummer landen ungetaggt in der Warteschlange und
+  müssen dort erst geprüft werden. Die Episodenlisten holt der BBC-Loader einmal täglich im Hintergrund.
 * Unabhängig von Plex wird nie eine Datei überschrieben: existiert der Name schon, heißt die neue
   Datei `… (BBC).mkv`.
 * Videos werden als MKV gespeichert (`VIDEO_FORMAT=mkv`): die BBC-Streams haben Eigenheiten bei
@@ -190,10 +192,14 @@ die aufgerufene Adresse und einen Tipp; dort lässt sich die Verbindung auch neu
 ### IMDb-Score und Besetzung
 
 Mit `OMDB_API_KEY` (kostenlos auf <https://www.omdbapi.com/apikey.aspx>, 1000 Abfragen pro Tag) zeigt
-die Folgenübersicht einer Sendung IMDb-Score, Stimmenzahl, Besetzung, Regie und Handlung. Abgefragt
+die Episodenübersicht einer Sendung IMDb-Score, Stimmenzahl, Besetzung, Regie und Handlung. Abgefragt
 wird nur, wenn du eine Sendung öffnest; das Ergebnis wird gespeichert (90 Tage, „nicht gefunden“ 7 Tage)
 und der Score erscheint danach auch in der Liste. Die Zuordnung läuft über den Titel und kann bei
 gleichnamigen Sendungen danebenliegen; der Link zur IMDb-Seite hilft beim Prüfen.
+
+Unter *Warteschlange → Technische Details → OMDb* steht, ob der Key im Container ankommt (nur die ersten
+zwei Zeichen und die Länge), ob die letzte Anfrage funktioniert hat, und „Key testen“ prüft ihn sofort.
+Kommt er nicht an, fehlt die Variable in der Stack-Konfiguration oder die `compose.yaml` ist veraltet.
 
 ### Hinweise
 

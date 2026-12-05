@@ -27,14 +27,20 @@ export function Dialog({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className={overlay} />
-        <DialogPrimitive.Content className={wide ? panel.replace('w-[min(36rem,', 'w-[min(52rem,') : panel}>
+        <DialogPrimitive.Content
+          className={
+            wide
+              ? 'fixed left-1/2 top-1/2 z-50 flex h-[calc(100vh-2rem)] w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 flex-col rounded-lg bg-ink p-6 ring-1 ring-line shadow-2xl shadow-night md:h-[80vh] md:w-[80vw]'
+              : panel
+          }
+        >
           <DialogPrimitive.Title className="pr-10 text-2xl font-bold">{title}</DialogPrimitive.Title>
           {description ? (
             <DialogPrimitive.Description className="mt-1 text-muted">{description}</DialogPrimitive.Description>
           ) : (
             <DialogPrimitive.Description className="sr-only">{title}</DialogPrimitive.Description>
           )}
-          <div className="mt-5">{children}</div>
+          <div className={wide ? 'mt-5 flex min-h-0 flex-1 flex-col' : 'mt-5'}>{children}</div>
           <DialogPrimitive.Close asChild>
             <Button variant="ghost" size="icon" className="absolute right-3 top-3" aria-label="Schließen">
               <X />
