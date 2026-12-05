@@ -74,6 +74,13 @@ const similarity = (a, b) => {
   return [...x].filter((w) => y.has(w)).length / Math.min(x.size, y.size);
 };
 
+// A year in the BBC name ("Christmas Special 2024") must be the year of the TheTVDB episode: its name or air date
+const sameYear = (e, t) => {
+  const years = String(e.name || '').match(/\b(19|20)\d{2}\b/g);
+  if (!years) return true;
+  return years.some((y) => String(t.name || '').includes(y) || String(t.aired || '').startsWith(y));
+};
+
 // The series on TheTVDB for a title (the one whose year is closest, if several have the same name)
 const findSeries = async (title, year) => {
   const found = (await api(`/search?query=${encodeURIComponent(title)}&type=series`)).data || [];
@@ -133,12 +140,12 @@ const matchSpecials = (episodes, tvdbEpisodes) => {
 
   for (const e of episodes.filter((x) => x.series == null && !x.label && x.number == null)) {
     const date = isoDate(e.aired) || isoDate(e.date);
-    let candidates = date ? free().filter((t) => isoDate(t.aired) && daysApart(isoDate(t.aired), date) <= 1) : [];
+    let candidates = date ? free().filter((t) => isoDate(t.aired) && daysApart(isoDate(t.aired), date) <= 1 && sameYear(e, t)) : [];
     if (candidates.length > 1) {
       const scored = candidates.map((t) => [t, similarity(e.name, t.name)]).sort((a, b) => b[1] - a[1]);
       candidates = scored[0][1] >= 0.5 && scored[0][1] > (scored[1]?.[1] ?? -1) ? [scored[0][0]] : [];
     } else if (!candidates.length) {
-      const named = free().map((t) => [t, similarity(e.name, t.name)]).filter(([, score]) => score >= 0.99 && words(e.name).length >= 2);
+      const named = free().filter((t) => sameYear(e, t)).map((t) => [t, similarity(e.name, t.name)]).filter(([, score]) => score >= 0.99 && words(e.name).length >= 2);
       // season 0 (specials) first
       named.sort((a, b) => (a[0].s === 0 ? 0 : 1) - (b[0].s === 0 ? 0 : 1));
       candidates = named.length && (named.length === 1 || named[0][0].s === 0 && named[1][0].s !== 0) ? [named[0][0]] : [];
