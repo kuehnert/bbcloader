@@ -12,9 +12,13 @@ const PAUSE = 300;
 const clean = (s) => String(s || '').replace(/\s+/g, ' ').trim();
 
 // iBL has no separate fields for series and episode number, they are part of the subtitle:
-//   "Series 2: 5. Downfall", "Series 2: Episode 5", "Series 2: Downfall", "Episode 5", "5. Downfall", "Downfall"
+//   "Series 2: 5. Downfall", "Series 3: Episode 5", "2026/27: Episode 18", "2026/27: 21. Final",
+//   "Christmas Special: Part 1", or nothing at all (films).
+// Returns the series number, a label for year-style series ("2026/27", they have no number that
+// would match Plex), the episode number and the episode name.
 const parseSubtitle = (subtitle) => {
   let series = null;
+  let label = null;
   let number = null;
   let name = clean(subtitle);
 
@@ -22,22 +26,26 @@ const parseSubtitle = (subtitle) => {
   if (m) {
     series = Number(m[1]);
     name = m[2];
+  } else if ((m = name.match(/^(\d{4}(?:\/\d{2,4})?)\s*:\s*(.*)$/))) {
+    label = m[1];
+    name = m[2];
   }
   m = name.match(/^Episode\s+(\d+)\s*[:.\-–]?\s*(.*)$/i) || name.match(/^(\d+)\.\s+(.*)$/);
   if (m) {
     number = Number(m[1]);
     name = m[2];
   }
-  return { series, number, name };
+  return { series, label, number, name };
 };
 
 const toEpisode = (e) => {
-  const { series, number, name } = parseSubtitle(e.subtitle);
+  const { series, label, number, name } = parseSubtitle(e.subtitle);
   const position = Number(e.parent_position);
   return {
     id: e.id,
     series,
-    number: number ?? (series != null && position > 0 ? position : null),
+    label,
+    number: number ?? ((series != null || label) && position > 0 ? position : null),
     name,
     date: clean(e.release_date || e.first_broadcast_date) || null,
     synopsis: clean(e.synopses?.small || e.synopses?.programme_small) || null,
@@ -46,11 +54,13 @@ const toEpisode = (e) => {
 
 // "Episode 3" without a series (single-series shows): series 1
 const fillSeries = (episodes) => {
-  if (episodes.some((e) => e.series != null)) return episodes;
+  if (episodes.some((e) => e.series != null || e.label)) return episodes;
   return episodes.map((e) => (e.number != null ? { ...e, series: 1 } : e));
 };
 
-const order = (a, b) => (a.series ?? 1e6) - (b.series ?? 1e6) || (a.number ?? 1e6) - (b.number ?? 1e6);
+const order = (a, b) => (a.series ?? 1e6) - (b.series ?? 1e6)
+  || String(a.label ?? '~').localeCompare(String(b.label ?? '~'))
+  || (a.number ?? 1e6) - (b.number ?? 1e6);
 
 const fetchProgramme = async (id) => {
   const all = [];
@@ -120,4 +130,4 @@ const syncEpisodes = async () => {
   }
 };
 
-module.exports = { getEpisodes, syncEpisodes, parseSubtitle };
+module.exports = { getEpisodes, syncEpisodes, parseSubtitle, toEpisode, fillSeries, order };

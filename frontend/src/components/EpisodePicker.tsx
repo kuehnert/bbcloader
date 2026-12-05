@@ -76,8 +76,9 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
   }, [episodes]);
 
   const groups = useMemo(() => {
-    const map = new Map<number | null, Episode[]>();
-    (episodes || []).forEach((e) => map.set(e.series, [...(map.get(e.series) || []), e]));
+    const map = new Map<string | null, Episode[]>();
+    const key = (e: Episode) => (e.series != null ? `s${e.series}` : e.label ? `l${e.label}` : null);
+    (episodes || []).forEach((e) => map.set(key(e), [...(map.get(key(e)) || []), e]));
     return [...map.entries()];
   }, [episodes]);
 
@@ -118,13 +119,13 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
           </div>
 
           <div className="mt-4 max-h-[55vh] overflow-y-auto rounded-lg ring-1 ring-line">
-            {groups.map(([series, list]) => {
+            {groups.map(([group, list]) => {
               const selectable = list.filter((e) => !e.queued && !e.downloaded).map((e) => e.id);
               const all = selectable.length > 0 && selectable.every((id) => selected.has(id));
               return (
-                <div key={series ?? 'none'}>
+                <div key={group ?? 'none'}>
                   <div className="sticky top-0 flex items-center gap-3 bg-panel px-4 py-2 font-bold">
-                    <span className="flex-1">{series == null ? 'Ohne Staffelnummer' : `Staffel ${series}`}</span>
+                    <span className="flex-1">{group == null ? 'Ohne Staffelnummer' : group.startsWith('s') ? `Staffel ${group.slice(1)}` : group.slice(1)}</span>
                     <span className="text-[0.9rem] font-normal text-muted">
                       {list.filter((e) => e.plex !== 'none').length} von {list.length} in Plex
                     </span>
@@ -148,7 +149,7 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
                             />
                             <span className="min-w-0 flex-1">
                               <span className="font-bold">
-                                {episodeCode(e.series ?? undefined, e.number ?? undefined) || 'Nr. unbekannt'}
+                                {episodeCode(e.series ?? undefined, e.number ?? undefined) || (e.number != null ? `Folge ${e.number}` : 'Nr. unbekannt')}
                                 {e.name && <span className="ml-2 font-normal">{e.name}</span>}
                               </span>
                               {e.date && <span className="ml-2 text-[0.9rem] text-muted">{e.date}</span>}

@@ -1,0 +1,458 @@
+{
+ "version": "1.0",
+ "schema": "/ibl/v1/schema/ibl.json",
+ "programme_episodes": {
+  "page": 1,
+  "per_page": 200,
+  "count": 26,
+  "elements": [
+   {
+    "id": "m0034q8f",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 11. At Last",
+    "parent_id": "m0034q75",
+    "parent_position": 11,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 29,
+    "original_title": "At Last",
+    "synopses": {
+     "large": "Conrad visits Paris on his way to a conference in Brussels to meet Belly for her 22nd birthday. Despite an awkward initial meeting, they spend the day together as Belly shows Conrad around Paris, and then she invites Conrad to a birthday dinner with her friends. They talk through their past and spend a romantic and intimate night together, but Belly, still feeling guilty about Susannah's death and insecure about Conrad's reasons for loving her, tries to distance herself the next morning. Conrad insists his love is real, not just tied to grief, and leaves for the train to Brussels. Realizing she truly loves him and deserves happiness, Belly chases after him. She declares her love for him on the already-departing train, and they reunite with a kiss. Meanwhile, Jeremiah begins to move on with his culinary career and shares a kiss with Denise; Steven and Taylor decide on a future together in San Francisco for Steven's career development, while the parents settle into new dynamics.\n\nSome time later, Belly and Conrad return to Cousins and visit the beach house. The closing credits are accompanied by pictures of Belly and Conrad spending Christmas together in Paris.",
+     "small": "Conrad visits Paris on his way to a conference in Brussels to meet Belly for her  birthday",
+     "medium": "Conrad visits Paris on his way to a conference in Brussels to meet Belly for her 22nd birthday. Despite an awkward initial meeting, they spend the day together as Belly shows Conrad around Paris."
+    }
+   },
+   {
+    "id": "m0034q7y",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 10. Last Year",
+    "parent_id": "m0034q75",
+    "parent_position": 10,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 28,
+    "original_title": "Last Year",
+    "synopses": {
+     "large": "Belly chooses to stay in Paris, taking two jobs to support herself while continuing her college classes online. Taylor and Steven move in together and host a combined Thanksgiving dinner with Jeremiah. After finding out that Jeremiah has lied about going back to college, Adam cuts him off financially, and Denise agrees to let Jeremiah temporarily live with her. Belly decides not to go home for Christmas, and Conrad begins to send her written letters. Steven quits his job to work full-time on his startup with Denise. Jeremiah is invited to Christmas dinner by Laurel, but he finds himself unable to enter the beach house and leaves after Laurel comforts him. Taylor visits Belly in Paris for New Year's and discovers that Conrad has been writing to Belly, but Belly reassures her that she is not writing back. Belly and Benito share a New Year's Eve kiss and begin casually dating. After a friend offers her their apartment, Belly chooses to remain in Paris for another year. On the fifth anniversary of Susannah's death, Conrad and Jeremiah accidentally run into each other at their mom's grave. After an argument, the two reconcile, and Jeremiah tells Conrad he should pursue Belly. Belly finally answers Conrad's letters. Encouraged by Agnes, Conrad buys a plane ticket to visit Paris.",
+     "small": "Belly stays in Paris, taking two jobs to support herself while continuing her studies",
+     "medium": "Belly chooses to stay in Paris, taking two jobs to support herself while continuing her college classes online.Taylor and Steven move in together and host a combined Thanksgiving dinner with Jeremiah"
+    }
+   },
+   {
+    "id": "m0034q7w",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 9. Last Call",
+    "parent_id": "m0034q75",
+    "parent_position": 9,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 27,
+    "original_title": "Last Call",
+    "synopses": {
+     "large": "Belly chooses not to approach Conrad at the airport and boards her flight to Paris. Conrad learns that the wedding was called off and returns to Cousins for Jeremiah, but is told to stay away from Jere by Steven and Taylor. Jere drowns his sorrows and waits for Belly to call, and Steven and Taylor finally admit to still having feelings for each other and decide to give their relationship another shot. In Paris, Belly is informed that there is no room for her in the exchange program, and she is devastated. At a cafe, Belly's backpack gets stolen, containing her passport and engagement ring. While tracking it down, she encounters and befriends a group of Parisians who encourage her to stay back in the city. Belly calls Jere, who is angry to learn that she is not returning. A confrontation between the brothers leads to Conrad going back to California.",
+     "small": "Belly chooses not to approach Conrad at the airport and boards her flight to Paris.",
+     "medium": "Belly chooses not to approach Conrad at the airport and boards her flight to Paris. Conrad learns that the wedding was called off and returns to Cousins."
+    }
+   },
+   {
+    "id": "m0034q7t",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 8. Last Kiss",
+    "parent_id": "m0034q75",
+    "parent_position": 8,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 26,
+    "original_title": "Last Kiss",
+    "synopses": {
+     "large": "At their wedding rehearsal dinner, Belly and Jeremiah experience conflict when he shares that he accepted a job offer from his father without discussing it with her first. While originally apologizing for overstepping the night before, Conrad confirms to Belly he meant what he said on the beach, and accuses her of knowing all summer that he still loved her. Taylor confronts Conrad about what he said to Belly, asking him to back off. The night before the wedding, Steven and Denise kiss, but both agree to be friends. Belly tells Jeremiah about Conrad confessing to her. The next morning, Jeremiah is missing, and Belly receives a letter from Susannah for her wedding day, which Laurel gives her. After being found by Conrad in Susannah's memorial garden, Jeremiah punches him and disowns him as his brother. Conrad learns that the letter Susannah wrote for Jeremiah was actually addressed to him; the envelopes had been accidentally swapped. Taylor questions Belly on whether she's marrying Jeremiah for the right reasons. Just before the wedding starts, Conrad visits Belly and apologizes for everything, before telling her their time together was worth it to him and promising to leave her and Jeremiah alone. Jeremiah then confronts Belly about her feelings for Conrad, revealing he knows about their Christmas together and forcing her to admit she still loves Conrad. The wedding is called off, and Belly spontaneously decides to go to Paris, seeing Conrad at the airport before she boards her flight.",
+     "small": "Belly is annoyed that Jeremiah has not consulted with her before accepting a job offer",
+     "medium": "At their wedding rehearsal dinner, Belly and Jeremiah experience conflict when he shares that he accepted a job offer from his father without discussing it with her first. "
+    }
+   },
+   {
+    "id": "m0034q7r",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 7. Last Hurrah",
+    "parent_id": "m0034q75",
+    "parent_position": 7,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 25,
+    "original_title": "Last Hurrah",
+    "synopses": {
+     "large": "There is some tension between Belly and Conrad while they clean the beach house together in preparation for everyone's arrival. Laurel is surprised and upset to learn that Adam brought Kayleigh to Cousins Beach for the wedding. Taylor agrees to be Steven's wingman when he shows up at Cousins with Denise, and follows through by nudging Denise to make a move. Belly and Jeremiah celebrate their bachelor/bachelorette night with their friends, where Belly confirms that it was Conrad who helped convince her mom to be a part of the wedding, and Conrad learns about Jeremiah's spring break incident. All of this culminates in Conrad confessing to Belly how he feels about her on the beach and confronting her about defending Jere's infidelity. Belly rebuffs him, insisting that there's nothing between her and Conrad anymore. Once alone, she breaks down and cries.",
+     "small": "Tension mounts between Belly and Conrad while they clean the beach house together",
+     "medium": "As tension rises between Belly and Conrad while they clean the beach house together. Laurel is surprised and upset to learn that Adam has brought Kayleigh to Cousins Beach for the wedding"
+    }
+   },
+   {
+    "id": "m0034q7p",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 6. Last Name",
+    "parent_id": "m0034q75",
+    "parent_position": 6,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 24,
+    "original_title": "Last Name",
+    "synopses": {
+     "large": "Belly Conklin faces mounting pressures as her wedding to Jeremiah Fisher approaches. While staying with Adam, who's already sick of her living there, Belly feels increasingly out of place and overwhelmed by the lavish wedding plans. Afterwards, she and Jeremiah look for apartments together, but their search is hindered by Jeremiah's credit card debt. Back in Cousins, Belly tours the country club and is overwhelmed at how much bigger the wedding has become. Conrad, knowing how hard it is for her to plan the wedding alone, secretly meets with Laurel and convinces her to come. At the bridal shower, Belly realizes she'd incorrectly answered a trivia question about Jeremiah's first dog, Rosie, mistaking Jeremiah for Conrad, which seems to really throw her. The following day at the beach house, Conrad cuts his leg while surfing. After Belly dresses the wound and comforts him, she gives in to her feelings and almost kisses him before he walks away, leaving her shaken.",
+     "small": "Belly Conklin faces mounting pressures as her wedding to Jeremiah Fisher approaches.",
+     "medium": "Belly Conklin faces mounting pressures as her wedding to Jeremiah Fisher approaches. While staying with Adam, Belly feels increasingly out of place and overwhelmed by the lavish wedding plans. "
+    }
+   },
+   {
+    "id": "m0034q7m",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 5. Last Dance",
+    "parent_id": "m0034q75",
+    "parent_position": 5,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 23,
+    "original_title": "Last Dance",
+    "synopses": {
+     "large": "Conrad narrates this episode, which begins with Jeremiah stuck working late at Adam's firm. This causes Conrad to reluctantly agree to help Belly begin her wedding prep. While they spend the day together, he wrestles with reminiscing about when they were a couple. Jeremiah discovers a critical financial error involving a company the firm wants to acquire, leading a proud Adam to show support for Jeremiah and Belly's wedding intentions and offer to pay for the wedding if it is held at his country club. Belly becomes discouraged at the high costs of the wedding. Coincidentally planning to attend the same conference, Steven and Denise take a train to New York together and bond over video games and their career goals. When Jeremiah finally makes it to Cousins for the weekend, he discovers Belly isn't entirely thrilled by his news about Adam. Conrad struggles to keep his remorse over losing Belly to himself, remembering a promise he made to Susannah on her deathbed to always look out for Jeremiah.",
+     "small": "With Jeremiah stuck working late, Conrad agrees to help Belly with the wedding preparation",
+     "medium": "With Jeremiah stuck working late, Conrad reluctantly agrees to help Belly with the wedding preparations."
+    }
+   },
+   {
+    "id": "m0034q7k",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 4. Last Stand",
+    "parent_id": "m0034q75",
+    "parent_position": 4,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 22,
+    "original_title": "Last Stand",
+    "synopses": {
+     "large": "The negative reaction to the engagement announcement spoils some of Belly's joy in turning 21, but Jeremiah does his best to remove some of the sting with a special gift. Laurel refuses to help her shop for a wedding dress. Steven tells Taylor her mom's financial situation is worse than suspected. Taylor offers to pay the debt and help Lucinda resurrect the shop. Laurel admits to John that their marriage failed because she thinks she married too young. Jeremiah's internship at Adam's firm includes having to overcome colleagues who see him as just a \"nepo baby\". Memories of Susannah giving her the full-size bed and her own room in the Cousins summer house bring Belly to tears, knowing both her parents reject her wedding plans and Susannah isn't there for her. When Conrad overhears her crying, he puts his departure plans on hold to support her and tells her he's going to be a bestThe negative reaction to the engagement announcement spoils some of Belly's joy in turning 21, but Jeremiah does his best to remove some of the sting with a special gift. Laurel refuses to help her shop for a wedding dress. Steven tells Taylor her mom's financial situation is worse than suspected. Taylor offers to pay the debt and help Lucinda resurrect the shop. Laurel admits to John that their marriage failed because she thinks she married too young. Jeremiah's internship at Adam's firm includes having to overcome colleagues who see him as just a \"nepo baby\". Memories of Susannah giving her the full-size bed and her own room in the Cousins summer house bring Belly to tears, knowing both her parents reject her wedding plans and Susannah isn't there for her. When Conrad overhears her crying, he puts his departure plans on hold to support her and tells her he's going to be a best",
+     "small": "The negative reaction to the engagement announcement spoils  Belly's joy in turning 21.",
+     "medium": "The negative reaction to the engagement announcement spoils some of Belly's joy in turning 21, but Jeremiah does his best to remove some of the sting with a special gift."
+    }
+   },
+   {
+    "id": "m0034q7h",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 3. Last Supper",
+    "parent_id": "m0034q75",
+    "parent_position": 3,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 21,
+    "original_title": "Last Supper",
+    "synopses": {
+     "large": "Steven continues recovering from the car accident while he and Taylor try to sort out their feelings for each other. Belly and Jeremiah consider waiting to announce their engagement, then agree to announce it after the dedication of Susannah's memorial garden in Cousins. Conrad still refuses to attend the ceremony until his friend Agnes convinces him to go to get closure. Laurel and John agree their night together should remain an isolated encounter. After the ceremony, Belly and Jeremiah's engagement announcement doesn't exactly go over well with either of their families.",
+     "small": "Steven continues recovering from the car accident .",
+     "medium": "Steven continues recovering from the car accident while he and Taylor try to sort out their feelings for each other. "
+    }
+   },
+   {
+    "id": "m0034q7f",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 2. Last Christmas",
+    "parent_id": "m0034q75",
+    "parent_position": 2,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 20,
+    "original_title": "Last Christmas",
+    "synopses": {
+     "large": "Belly tries making sense out of Jeremiah's betrayal, while Jeremiah anguishes over the prospect of losing her. Conrad faces a professional crisis and consequence as well, while deciding he can't be part of Susannah's memorial in Cousins, and that Jeremiah should give the dedication speech. Taylor and Steven are caught in the middle and are also having their own disagreement, which triggers a devastating consequence. Flashbacks reveal it hasn\u2019t been years since Belly last saw Conrad\u2014they accidentally ran into each other at Cousins last Christmas, secretly. After accepting that Jeremiah had reason to believe they were broken up and he swore never to stray again, Belly reconciles with him and accepts his marriage proposal.",
+     "small": "Belly tries making sense out of Jeremiah's betrayal.",
+     "medium": "Belly tries making sense out of Jeremiah's betrayal, while Jeremiah anguishes over the prospect of losing her. "
+    }
+   },
+   {
+    "id": "m0034q76",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 3: 1. Last Season",
+    "parent_id": "m0034q75",
+    "parent_position": 1,
+    "tleo_id": "m0034q63",
+    "release_date": "26 Nov 2026",
+    "numeric_tleo_position": 19,
+    "original_title": "Last Season",
+    "synopses": {
+     "large": "Belly and Taylor enroll at Finch, joining Jeremiah. Conrad is in school in California. The story then jumps forward to Jeremiah's senior year, where he expects to graduate but can't as he doesn\u2019t have enough credits. Belly gets the opportunity to study abroad in Paris for a semester, but hesitates due to Jere's bad news. Steven and Taylor have broken up and are in relationships with Mia and Davis, but are secretly hooking up after a chance encounter in New York. Conrad is ambivalent about returning to Cousins and reminisces to his friend Agnes about his first love. Belly overhears a girl in Taylor's sorority, Lacie, bragging about hooking up with Jeremiah in Cabo over spring break, and confronts him.",
+     "small": "School's almost out, and Belly's excited for another idyllic summer in Cousins",
+     "medium": "School's almost out, and Belly's excited for another idyllic summer in Cousins with her boyfriend, Jeremiah. But her plans go off the rails after she learns a shocking truth.",
+     "programme_small": "A coming-of-age story about first love, first heartbreak, and one perfect summer."
+    }
+   },
+   {
+    "id": "m0034q73",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 2: 8. Love Triangle",
+    "parent_id": "m0034q6m",
+    "parent_position": 8,
+    "tleo_id": "m0034q63",
+    "release_date": "25 Nov 2026",
+    "numeric_tleo_position": 17,
+    "original_title": "Love Triangle",
+    "synopses": {
+     "large": "After a painful revelation, Belly, Jeremiah, and Conrad are trapped in close quarters for the night. Emotions run high as Belly must reckon with past and present to decide her future.",
+     "small": "Belly, Conrad and Jeremiah are stranded and forced to share a motel room during a storm.",
+     "medium": "Conrad's feelings about Belly come to a head when he, Belly, and Jeremiah are stranded in a storm and forced to share a motel room for the night. "
+    }
+   },
+   {
+    "id": "m0034q71",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 2: 7. Love Affair",
+    "parent_id": "m0034q6m",
+    "parent_position": 7,
+    "tleo_id": "m0034q63",
+    "release_date": "25 Nov 2026",
+    "numeric_tleo_position": 16,
+    "original_title": "Love Affair",
+    "synopses": {
+     "large": "Some hangovers are worse than others. Belly wakes up to a reminder of the mistakes she made last night. But is it too late to fix everything?",
+     "small": "Laurel returns from New York following Belly's call for help, and there is tension.",
+     "medium": "After Belly's tearful call for help, Laurel returns from New York hurt and angry over Belly keeping her in the dark. They have a confrontation over the funeral, resulting in Belly running away."
+    }
+   },
+   {
+    "id": "m0034q70",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 2: 6. Love Fest",
+    "parent_id": "m0034q6m",
+    "parent_position": 6,
+    "tleo_id": "m0034q63",
+    "release_date": "25 Nov 2026",
+    "numeric_tleo_position": 15,
+    "original_title": "Love Fest",
+    "synopses": {
+     "large": "As their time in Cousins winds down, Belly finds herself wondering: What Would Susannah Do? Throw a massive party, obviously. But will the festivities bring them the closure they need, or just stir up new problems for everyone?",
+     "small": "Belly convinces the gang to throw a blow-out farewell party for the house.",
+     "medium": "With the house's sale an apparent done deal, Belly convinces the gang to throw a blow-out farewell party the night before it must be turned over to the new owners."
+    }
+   },
+   {
+    "id": "m0034q6x",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 2: 5. Love Fool",
+    "parent_id": "m0034q6m",
+    "parent_position": 5,
+    "tleo_id": "m0034q63",
+    "release_date": "25 Nov 2026",
+    "numeric_tleo_position": 14,
+    "original_title": "Love Fool",
+    "synopses": {
+     "large": "You don\u2019t have to go home, but you can\u2019t stay here. Belly and the gang break into a familiar spot for the night after being forced out of the summer house by Aunt Julia. But the change of scenery will force everyone to reckon with their feelings.",
+     "small": "Conrad fights on to save the beach house, as Jeremiah reveals his feelings of jealousy. ",
+     "medium": "Jeremiah's  reveals how jealous he was of Conrad throughout their childhood and his relationship with Belly. Conrad continues his attempts to save the beach house"
+    }
+   },
+   {
+    "id": "m0034q6v",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 2: 4. Love Game",
+    "parent_id": "m0034q6m",
+    "parent_position": 4,
+    "tleo_id": "m0034q63",
+    "release_date": "25 Nov 2026",
+    "numeric_tleo_position": 13,
+    "original_title": "Love Game",
+    "synopses": {
+     "large": "All\u2019s fair in love and boardwalk games. A day of competition with old and new friends stokes big feelings for Belly, Conrad and Jeremiah, and leads to an even bigger surprise that will affect them all.",
+     "small": "Aunt Julia announces she is adamant to sell the summer house.",
+     "medium": "Conrad runs to the beach, where he has another panic attack; Steven comes to his rescue. Aunt Julia announces she is adamant about selling the summer house and decides to proceed with the open house."
+    }
+   },
+   {
+    "id": "m0034q6s",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 2: 3. Love Sick",
+    "parent_id": "m0034q6m",
+    "parent_position": 3,
+    "tleo_id": "m0034q63",
+    "release_date": "25 Nov 2026",
+    "numeric_tleo_position": 12,
+    "original_title": "Love Sick",
+    "synopses": {
+     "large": "The summer house is for sale, but Belly, Jeremiah, and Conrad won\u2019t let it go so easily. While Conrad works on a secret plan, Belly and Jeremiah try a more direct route. But being back in Cousins with the Fisher brothers means Belly can\u2019t escape painful memories of the past year.",
+     "small": "The summer house is up for sale, but Belly, Jeremiah, and Conrad are desperate to keep it.",
+     "medium": "The summer house is up for sale, but Belly, Jeremiah, and Conrad will leave no stone unturned to keep it in the family. While Conrad works on a secret plan, Belly and Jeremiah try a more direct route."
+    }
+   },
+   {
+    "id": "m0034q6q",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 2: 2. Love Scene",
+    "parent_id": "m0034q6m",
+    "parent_position": 2,
+    "tleo_id": "m0034q63",
+    "release_date": "25 Nov 2026",
+    "numeric_tleo_position": 11,
+    "original_title": "Love Scene",
+    "synopses": {
+     "large": "Belly joins Jeremiah on an important search, but when tension over their past threatens to get in the way, they have to find a way to heal their rift in order to help Conrad.",
+     "small": "Conrad disappears after Susannah's funeral. Belly and Jeremiah try to fnd him. ",
+     "medium": "Laurel's book about her friendship with Susannah means an important trip to New York to promote it, which she's reluctant to make. Conrad disappears after Susannah's funeral and an argument with Belly"
+    }
+   },
+   {
+    "id": "m0034q6n",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 2: 1. Love Lost",
+    "parent_id": "m0034q6m",
+    "parent_position": 1,
+    "tleo_id": "m0034q63",
+    "release_date": "25 Nov 2026",
+    "numeric_tleo_position": 10,
+    "original_title": "Love Lost",
+    "synopses": {
+     "large": "Belly's not the same girl she was at the end of last summer. It's the last day of school, and, after a tough year, Belly tries to let loose with Steven and Taylor, but some things are too big to leave behind.\n",
+     "small": "Another summer. After a tough year, in which much has happened, Belly tries to let loose.",
+     "medium": "It's the last day of school, and, after a tough year, Belly tries to let loose with Steven and Taylor",
+     "programme_small": "A coming-of-age story about first love, first heartbreak, and one perfect summer."
+    }
+   },
+   {
+    "id": "m0034q6l",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 1: 7. Summer Love",
+    "parent_id": "m0034q64",
+    "parent_position": 7,
+    "tleo_id": "m0034q63",
+    "release_date": "24 Nov 2026",
+    "numeric_tleo_position": 8,
+    "original_title": "Summer Love",
+    "synopses": {
+     "large": "The debutante ball is here, but Belly\u2019s big night is almost ruined when Jeremiah learns the secret his mother has been keeping all summer. With Susannah and Laurel\u2019s secret out in the open, the season ends with a promise and a confession. ",
+     "small": "The debutante ball is here, but Belly\u2019s big night is almost ruined.",
+     "medium": "The debutante ball is here, but Belly\u2019s big night is almost ruined. With Susannah and Laurel\u2019s secret out in the open, the season ends with a promise and a confession."
+    }
+   },
+   {
+    "id": "m0034q6h",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 1: 6. Summer Tides",
+    "parent_id": "m0034q64",
+    "parent_position": 6,
+    "tleo_id": "m0034q63",
+    "release_date": "24 Nov 2026",
+    "numeric_tleo_position": 7,
+    "original_title": "Summer Tides",
+    "synopses": {
+     "large": "Taylor comes back to town to play in the Cousins Beach charity volleyball tournament, and to help Belly, who\u2019s caught between Conrad and Jeremiah. When a yacht party with the debs ends in disaster, Belly\u2019s decision between the brothers becomes clear. Steven finds himself in over his head with Shayla\u2019s wealthy friends, and Cleveland helps Conrad through an emotional moment.",
+     "small": "Taylor returns. Belly's caught between Conrad and Jeremiah.",
+     "medium": "Taylor returns to play in the volleyball tournament. Belly is caught between Conrad and Jeremiah. Steven finds himself in over his head with Shayla\u2019s wealthy friends."
+    }
+   },
+   {
+    "id": "m0034q6g",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 1: 5. Summer Catch",
+    "parent_id": "m0034q64",
+    "parent_position": 5,
+    "tleo_id": "m0034q63",
+    "release_date": "24 Nov 2026",
+    "numeric_tleo_position": 6,
+    "original_title": "Summer Catch",
+    "synopses": {
+     "large": "Believing that Conrad might act on his feelings for her, Belly makes a decision. But when Belly and Conrad finally get a chance to talk, things don\u2019t go as she expected, and she wonders if she\u2019s had her eye on the wrong Fisher brother. Steven is assigned to work the poker room at the country club, and Laurel and Susannah have a night out.",
+     "small": "Expecting Conrad to follow his heart, Belly acts accordingly. But is it the right call?",
+     "medium": "Expecting Conrad to follow his heart, Belly acts accordingly. But has she had her eye on the wrong Fisher brother? Steven works the poker room at the country club. Laurel and Susannah have a night out"
+    }
+   },
+   {
+    "id": "m0034q6d",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 1: 4. Summer Heat",
+    "parent_id": "m0034q64",
+    "parent_position": 4,
+    "tleo_id": "m0034q63",
+    "release_date": "24 Nov 2026",
+    "numeric_tleo_position": 5,
+    "original_title": "Summer Heat",
+    "synopses": {
+     "large": "It\u2019s the 4th of July, and the fathers have come to Cousins for Susannah\u2019s annual party at the beach house. Tensions flare between Conrad and his father. Belly and the Fisher brothers make margaritas, and chaos ensues. Later, Belly has a romantic moment that's interrupted.",
+     "small": "It\u2019s the 4th of July. The fathers land in Cousins for Susannah\u2019s annual beach house party.",
+     "medium": "It\u2019s the 4th of July, and the fathers have come to Cousins for Susannah\u2019s annual beach house party. Tensions soon flare up between Conrad and his father. Belly's romantic moment is interrupted."
+    }
+   },
+   {
+    "id": "m0034q69",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 1: 3. Summer Nights",
+    "parent_id": "m0034q64",
+    "parent_position": 3,
+    "tleo_id": "m0034q63",
+    "release_date": "24 Nov 2026",
+    "numeric_tleo_position": 4,
+    "original_title": "Summer Nights",
+    "synopses": {
+     "large": "It's Belly\u2019s 16th birthday and her best friend, Taylor, arrives in Cousins to help celebrate. Belly\u2019s birthday is always her favorite day of the year, but this year she\u2019s blindsided by a secret Taylor has been keeping from her. The debs ask Belly who she\u2019s bringing to the debutante ball. Laurel and Susannah's secret finally comes to light.",
+     "small": "It's Belly\u2019s 16th birthday and her bestie, Taylor, arrives in Cousins to celebrate. ",
+     "medium": "It's Belly\u2019s 16th birthday. Her bestie, Taylor, arrives in Cousins to celebrate. Her birthday is always her favorite day, but this year Belly's blindsided by a secret Taylor has been keeping from her."
+    }
+   },
+   {
+    "id": "m0034q68",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 1: 2. Summer Dress",
+    "parent_id": "m0034q64",
+    "parent_position": 2,
+    "tleo_id": "m0034q63",
+    "release_date": "24 Nov 2026",
+    "numeric_tleo_position": 3,
+    "original_title": "Summer Dress",
+    "synopses": {
+     "large": "It\u2019s Belly\u2019s first day as a debutante, and a day of shopping and tea parties make her wonder if she made the right choice when she checked yes on Susannah\u2019s invitation. But when Cam shows up, things turn around for Belly. Her summer of firsts is just getting started. Meanwhile, Steven\u2019s having his own summer of romance, and Laurel is intrigued by a fellow author.",
+     "small": "It\u2019s Belly\u2019s first day as a debutante, but her summer of firsts is just getting started.",
+     "medium": "It\u2019s Belly\u2019s first day as a debutante, but her summer of firsts is just getting started. Meanwhile, Steven\u2019s having his own summer of romance, and Laurel is intrigued by a fellow author."
+    }
+   },
+   {
+    "id": "m0034q65",
+    "type": "episode",
+    "title": "The Summer I Turned Pretty",
+    "subtitle": "Series 1: 1. Summer House",
+    "parent_id": "m0034q64",
+    "parent_position": 1,
+    "tleo_id": "m0034q63",
+    "release_date": "24 Nov 2026",
+    "numeric_tleo_position": 2,
+    "original_title": "Summer House",
+    "synopses": {
+     "large": "Isabel 'Belly' Conklin is about to turn 16, and she\u2019s headed to her favorite place in the world, Cousins Beach, to spend the summer with her family and close family friends - just as she has always done since before she was born. But something about this summer feels different... \n\nBased on a book by Jenny Han.\n\n\n\n",
+     "small": "Belly is about to turn 16 and once again headed to spend the summer at her favourite place",
+     "medium": "Isabel, 'Belly' Conklin is about to turn 16 and headed to once again spend summer with her family at her favourite place - Counsins beach.  But this year something feels different... ",
+     "editorial": "We\u2019ll always have summer. Belly\u2019s always gone to Cousins Beach \u2013 but this feels different",
+     "programme_small": "A coming-of-age story about first love, first heartbreak, and one perfect summer."
+    }
+   }
+  ],
+  "programme": null
+ }
+}

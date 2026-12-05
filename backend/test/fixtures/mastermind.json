@@ -1,0 +1,498 @@
+{
+ "version": "1.0",
+ "schema": "/ibl/v1/schema/ibl.json",
+ "programme_episodes": {
+  "page": 1,
+  "per_page": 200,
+  "count": 173,
+  "elements": [
+   {
+    "id": "m003518d",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 18",
+    "parent_id": "m002z1hm",
+    "parent_position": 18,
+    "tleo_id": "b006mk1s",
+    "release_date": "30 Nov 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 18",
+    "synopses": {
+     "large": "Four more contenders face the black chair under the spotlight and the ticking clock in an attempt to become the next Mastermind champion.\n\nClive Myrie hosts and asks the questions on specialist subjects, which this time are King John, the 19th-century designer and artist William Morris, the musical Cabaret and the professional wrestler Bret Hart.",
+     "small": "Subjects include the musical Cabaret, King John and the wrestler Bret Hart.",
+     "medium": "Clive Myrie hosts as four more contenders answer questions on specialist subjects, including the musical Cabaret, King John and the wrestler Bret Hart.",
+     "editorial": "Contenders take questions on Cabaret, the wrestler Bret 'The Hitman' Hart, and King John"
+    }
+   },
+   {
+    "id": "m0034r5h",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 17",
+    "parent_id": "m002z1hm",
+    "parent_position": 17,
+    "tleo_id": "b006mk1s",
+    "release_date": "23 Nov 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 17",
+    "synopses": {
+     "large": "In another heat, four contenders take on the famous black chair, answering questions on their chosen specialist subjects to earn a place in the semi-finals.\n\nClive Myrie hosts and asks questions on Marilyn Monroe, the influential author Katherine Mansfield, the award-winning television series The Sopranos and the German mathematician Carl Friedrich Gauss.",
+     "small": "Specialist subjects include Marilyn Monroe and The Sopranos.",
+     "medium": "Clive Myrie hosts and contenders answer questions on specialist subjects including Marilyn Monroe, Katherine Mansfield and The Sopranos.",
+     "editorial": "With rounds on The Sopranos, Marilyn Monroe, Katherine Mansfield and Carl Friedrich Gauss"
+    }
+   },
+   {
+    "id": "m00344nz",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 16",
+    "parent_id": "m002z1hm",
+    "parent_position": 16,
+    "tleo_id": "b006mk1s",
+    "release_date": "9 Nov 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 16",
+    "synopses": {
+     "large": "Clive Myrie presents another heat of the classic quiz where contenders take on the famous black chair under the glare of the spotlight and the ticking clock in an attempt to become the next Mastermind champion.\n\nThe specialist subjects are The Hitchhiker\u2019s Guide to the Galaxy, the history of the English longbow, the television sitcom Brooklyn Nine-Nine and the record-breaking Paralympian Sir Lee Pearson.",
+     "small": "Subjects include The Hitchhiker\u2019s Guide to the Galaxy and Brooklyn Nine-Nine.",
+     "medium": "Clive Myrie hosts the classic quiz where contenders take on the famous black chair. The specialist subjects include The Hitchhiker\u2019s Guide to the Galaxy and Brooklyn Nine-Nine.",
+     "editorial": "Contenders take questions on Brooklyn Nine-Nine, Sir Lee Pearson and the English longbow"
+    }
+   },
+   {
+    "id": "m0033vlq",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 15",
+    "parent_id": "m002z1hm",
+    "parent_position": 15,
+    "tleo_id": "b006mk1s",
+    "release_date": "2 Nov 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 15",
+    "synopses": {
+     "large": "Four more contenders take to the black chair under the spotlight and the ticking clock to answer questions on their specialist subjects and general knowledge.\n\nClive Myrie asks the questions, which are on the Swallows and Amazons novels of Arthur Ransome, the American artist Jean-Michel Basquiat, the television series Succession and the SAS commander Blair Mayne.",
+     "small": "The subjects include the TV series Succession and the artist Jean-Michel Basquiat.",
+     "medium": "Clive Myrie asks the questions in another heat of the classic quiz. The specialist subjects include the TV series Succession and the artist Jean-Michel Basquiat.",
+     "editorial": "With rounds on Succession, Swallows and Amazons, Jean-Michel Basquiat and Blair Mayne"
+    }
+   },
+   {
+    "id": "m0033kdw",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 14",
+    "parent_id": "m002z1hm",
+    "parent_position": 14,
+    "tleo_id": "b006mk1s",
+    "release_date": "26 Oct 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 14",
+    "synopses": {
+     "large": "The series continues with another four contenders facing the black chair, answering questions on their chosen specialist subjects to earn a place in the semi-finals.\n\nClive Myrie hosts, and the subjects are the record label Creation Records, The X-Files, the 1815 Waterloo military campaign and the Hollywood actress Gene Tierney.",
+     "small": "Subjects include The X-Files and the Waterloo campaign.",
+     "medium": "Clive Myrie hosts another heat of the classic quiz where contenders face the black chair. The specialist subjects are Creation Records, The X-Files, the Waterloo campaign and Gene Tierney.",
+     "editorial": "Contenders are challenged on The X-Files, Creation Records, Waterloo and Gene Tierney"
+    }
+   },
+   {
+    "id": "m003375m",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 13",
+    "parent_id": "m002z1hm",
+    "parent_position": 13,
+    "tleo_id": "b006mk1s",
+    "release_date": "19 Oct 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 13",
+    "synopses": {
+     "large": "Four more contenders take to the black chair under the spotlight and the ticking clock to answer questions on their specialist subjects and general knowledge. Clive Myrie asks the questions, which this time are on the TV comedy series Peep Show, English poet Aemilia Lanyer, the singer-songwriter Joni Mitchell and the Lake District.",
+     "small": "The specialist subjects include Peep Show, Joni Mitchell and the Lake District.",
+     "medium": "Clive Myrie asks the questions in another heat of the classic quiz. The specialist subjects include Peep Show, Joni Mitchell and the Lake District.",
+     "editorial": "A quiz challenge on Peep Show, Aemilia Lanyer, Joni Mitchell and the Lake District"
+    }
+   },
+   {
+    "id": "m0032whw",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 12",
+    "parent_id": "m002z1hm",
+    "parent_position": 12,
+    "tleo_id": "b006mk1s",
+    "release_date": "12 Oct 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 12",
+    "synopses": {
+     "large": "Clive Myrie tests four more contenders on their specialist subjects and general knowledge in another Mastermind heat. The specialist subjects are The Lord of the Rings by JRR Tolkien, the band Talking Heads, the television series Foyle's War and the PDC World Darts Championship.",
+     "small": "Specialist subjects include The Lord of the Rings and the PDC World Darts Championship.",
+     "medium": "Clive Myrie hosts the classic quiz where contenders take on the famous black chair. Specialist subjects include The Lord of the Rings and the PDC World Darts Championship.",
+     "editorial": "A quiz challenge on Lord of the Rings, Talking Heads, Foyle's War and World Darts"
+    }
+   },
+   {
+    "id": "m0032lg1",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 11",
+    "parent_id": "m002z1hm",
+    "parent_position": 11,
+    "tleo_id": "b006mk1s",
+    "release_date": "5 Oct 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 11",
+    "synopses": {
+     "large": "The search for the nation's Mastermind continues as Clive Myrie tests four more contenders on their specialist subjects and general knowledge.\n\nThe specialist subjects this time are the Aztec Empire, singer Janis Joplin, Agatha Christie's Poirot and Formula One driver Max Verstappen.",
+     "small": "Subjects include the Aztec Empire, Agatha Christie's Poirot and Max Verstappen.",
+     "medium": "Four more contenders brave the black chair in another heat of the classic quiz. The specialist subjects are the Aztec Empire, Janis Joplin, Agatha Christie's Poirot and Max Verstappen.",
+     "editorial": "Contenders are challenged on Max Verstappen, Janis Joplin, Poirot and the Aztec Empire"
+    }
+   },
+   {
+    "id": "m00328sp",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 10",
+    "parent_id": "m002z1hm",
+    "parent_position": 10,
+    "tleo_id": "b006mk1s",
+    "release_date": "28 Sep 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 10",
+    "synopses": {
+     "large": "The search for the nation's Mastermind continues as Clive Myrie tests four more contenders on their selected topics and general knowledge. \n\nThe specialist subjects are the music of George Michael, Grand Slam-winning tennis player Monica Seles, American artist Kerry James Marshall and the Peter Wimsey stories of Dorothy L Sayers.",
+     "small": "Subjects include Monica Seles and the music of George Michael.",
+     "medium": "Clive Myrie asks the questions as four more contenders brave the black chair. Subjects include Monica Seles, artist Kerry James Marshall and the music of George Michael.",
+     "editorial": "Contenders take questions on Monica Seles, George Michael and artist Kerry James Marshall"
+    }
+   },
+   {
+    "id": "m0031yt1",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 9",
+    "parent_id": "m002z1hm",
+    "parent_position": 9,
+    "tleo_id": "b006mk1s",
+    "release_date": "21 Sep 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 9",
+    "synopses": {
+     "large": "Clive Myrie asks the questions in the next heat as four more contenders take on the black chair under the spotlight and the ticking clock in an attempt to become the next Mastermind champion.\n\nThe specialist subjects are the novels of Jeanette Winterson, the films of Nicole Kidman, the classic BBC radio comedy series Round the Horne and the Paris Commune of 1871.",
+     "small": "Subjects include the films of Nicole Kidman and the novels of Jeanette Winterson.",
+     "medium": "Clive Myrie hosts the classic quiz where contenders take on the famous black chair. Subjects include the films of Nicole Kidman and the novels of Jeanette Winterson.",
+     "editorial": "With rounds on Nicole Kidman, Jeanette Winterson, Round the Horne and the Paris Commune"
+    }
+   },
+   {
+    "id": "m0031n4y",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 8",
+    "parent_id": "m002z1hm",
+    "parent_position": 8,
+    "tleo_id": "b006mk1s",
+    "release_date": "14 Sep 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 8",
+    "synopses": {
+     "large": "Clive Myrie asks the questions as four more contenders face the famous black chair under the spotlight and the ticking clock in an attempt to become the next Mastermind champion. The specialist subjects are the musician Neil Young, Major-winning golfer Rory McIlroy, American astronaut Sally Ride and British brutalist architecture.",
+     "small": "Subjects include Rory McIlroy, Neil Young and British brutalist architecture.",
+     "medium": "Clive Myrie hosts the classic quiz where contenders face the famous black chair. The specialist subjects are Neil Young, Rory McIlroy, Sally Ride and British brutalist architecture.",
+     "editorial": "Contestants are challenged on Neil Young, Rory McIlroy, Sally Ride and brutalism"
+    }
+   },
+   {
+    "id": "m0031c2h",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 7",
+    "parent_id": "m002z1hm",
+    "parent_position": 7,
+    "tleo_id": "b006mk1s",
+    "release_date": "7 Sep 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 7",
+    "synopses": {
+     "large": "The hunt for the nation's Mastermind continues as Clive Myrie tests four more contenders on their specialist subjects and general knowledge. This time, the subjects are the essays of George Orwell, the films of Madonna, the pilot Pauline Gower and the 2000 AD comics in the 1980s and 90s.",
+     "small": "Subjects include the films of Madonna and the essays of George Orwell.",
+     "medium": "Clive Myrie asks the questions in another heat, where the contenders answer questions on subjects including the films of Madonna and the essays of George Orwell.",
+     "editorial": "Contenders are challenged on Madonna movies, George Orwell, Pauline Gower and 2000 AD"
+    }
+   },
+   {
+    "id": "m0030rcb",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 6",
+    "parent_id": "m002z1hm",
+    "parent_position": 6,
+    "tleo_id": "b006mk1s",
+    "release_date": "24 Aug 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 6",
+    "synopses": {
+     "large": "Clive Myrie hosts as a new set of four contenders brave the black chair, hoping to earn a place in the semi-finals by answering questions on general knowledge and their chosen specialist subjects. \n\nThis time, the specialist subjects in question are the Tour de France in the 21st century, singer-songwriter and member of The Beatles George Harrison, Virgil\u2019s epic poem The Aeneid and the 36th president of the United States, Lyndon B Johnson.",
+     "small": "The heats continue, with the subjects including the Tour de France and George Harrison.",
+     "medium": "Clive Myrie hosts as a new set of contenders take on the black chair. The specialist subjects are the Tour de France, George Harrison, Virgil\u2019s Aeneid and Lyndon B Johnson.",
+     "editorial": "A quiz challenge on the Tour de France, George Harrison, The Aeneid and Lyndon B Johnson"
+    }
+   },
+   {
+    "id": "m0030gj4",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 5",
+    "parent_id": "m002z1hm",
+    "parent_position": 5,
+    "tleo_id": "b006mk1s",
+    "release_date": "17 Aug 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 5",
+    "synopses": {
+     "large": "Clive Myrie presents another heat of the classic quiz, where contenders take on the famous black chair under the glare of the spotlight and the ticking clock in an attempt to become the next Mastermind champion. The specialist subjects are Iron Maiden, Transport for London moquette, the films of Paul Newman and the Tintin books of Herg\u00e9.",
+     "small": "Subjects include Iron Maiden and Transport for London moquette.",
+     "medium": "Clive Myrie hosts the classic quiz where contenders take on the black chair. Specialist subjects include Iron Maiden, Transport for London moquette and the Tintin books of Herg\u00e9.",
+     "editorial": "Contenders are challenged on Iron Maiden, TfL moquettes, Paul Newman and Tintin"
+    }
+   },
+   {
+    "id": "m002zwgn",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 4",
+    "parent_id": "m002z1hm",
+    "parent_position": 4,
+    "tleo_id": "b006mk1s",
+    "release_date": "3 Aug 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 4",
+    "synopses": {
+     "large": "Four more contenders face the black chair under the spotlight and the ticking clock in an attempt to become the next Mastermind champion. Clive Myrie hosts the classic quiz where contenders take to the black chair. The specialist subjects include British birds of prey, Roger Moore's tenure as James Bond, King Charles I and the American writer Sylvia Plath.",
+     "small": "Subjects include British birds of prey and Roger Moore's tenure as James Bond.",
+     "medium": "Clive Myrie hosts as four more contenders answer questions on specialist subjects, including British birds of prey, Roger Moore's tenure as James Bond and Sylvia Plath.",
+     "editorial": "A quiz challenge on Roger Moore\u2019s Bond, birds of prey, Charles I and Sylvia Plath"
+    }
+   },
+   {
+    "id": "m002zmbk",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 3",
+    "parent_id": "m002z1hm",
+    "parent_position": 3,
+    "tleo_id": "b006mk1s",
+    "release_date": "27 Jul 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 3",
+    "synopses": {
+     "large": "Clive Myrie presents another heat of the classic quiz where contenders take on the famous black chair under the glare of the spotlight and the ticking clock in an attempt to become the next Mastermind champion.\n\nThe specialist subjects are the band Madness, Scottish geologist James Hutton, the films of Wes Anderson and the history of the Paris Metro.",
+     "small": "Subjects include Madness and the films of Wes Anderson.",
+     "medium": "Clive Myrie hosts the classic quiz where contenders take on the famous black chair. Subjects include Madness, the films of Wes Anderson and the history of the Paris Metro.",
+     "editorial": "Contenders are challenged on Madness, James Hutton, Wes Anderson and the Paris Metro"
+    }
+   },
+   {
+    "id": "m002zbnz",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 2",
+    "parent_id": "m002z1hm",
+    "parent_position": 2,
+    "tleo_id": "b006mk1s",
+    "release_date": "20 Jul 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 2",
+    "synopses": {
+     "large": "Clive Myrie presents another heat of the classic quiz where contenders take on the famous black chair under the glare of the spotlight and the ticking clock in an attempt to become the next Mastermind champion.\n\nThe specialist subjects are British and Irish cheeses, the Roman general Sulla, the television series Jonathan Creek and the composer Johannes Brahms.",
+     "small": "Subjects include British and Irish cheeses, and Johannes Brahms.",
+     "medium": "Clive Myrie hosts the classic quiz where contenders take on the famous black chair. Specialist subjects include British and Irish cheeses, Jonathan Creek and Johannes Brahms.",
+     "editorial": "Contenders are challenged on Jonathan Creek, Sulla, Brahms and cheese"
+    }
+   },
+   {
+    "id": "m002z1hl",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2026/27: Episode 1",
+    "parent_id": "m002z1hm",
+    "parent_position": 1,
+    "tleo_id": "b006mk1s",
+    "release_date": "13 Jul 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 1",
+    "synopses": {
+     "large": "Clive Myrie presents the first heat of the classic quiz where contenders face the famous black chair with the ultimate goal of becoming the next Mastermind champion. The specialist subjects are 15th-century king Edward IV, the band Depeche Mode, the films of Yorgos Lanthimos and Roy Keane.",
+     "small": "In the first of 24 heats, subjects include Depeche Mode and Roy Keane.",
+     "medium": "In the first of 24 heats, Clive Myrie puts four contenders to the test. Specialist subjects include Depeche Mode, Roy Keane, Edward IV and the films of Yorgos Lanthimos.",
+     "editorial": "The black chair beckons in the quest for quizzing\u2019s top title \u2013 Mastermind champion"
+    }
+   },
+   {
+    "id": "m002vggq",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2025/26: 31. Final",
+    "parent_id": "m002fyxc",
+    "parent_position": 31,
+    "tleo_id": "b006mk1s",
+    "release_date": "20 Apr 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Final",
+    "synopses": {
+     "large": "Clive Myrie presents the grand final of the classic quiz where six contenders return to the black chair in a bid to become the Mastermind champion and take home the coveted Glass Bowl.\n\nThe specialist subjects are Dame Julie Andrews, the films of Danny Boyle, Beatrix Potter, Robert Burns, Notre-Dame de Paris and the astronaut Jim Lovell.",
+     "small": "Six contenders return to the black chair in a bid to become the Mastermind Champion.",
+     "medium": "Clive Myrie asks the questions in the grand final. Subjects are Dame Julie Andrews, The Films of Danny Boyle, Beatrix Potter, Robert Burns, Notre-Dame Cathedral and Jim Lovell.",
+     "editorial": "The Grand Final. Six contenders are left in the battle for the ultimate prize in quizzing"
+    }
+   },
+   {
+    "id": "m002v466",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2025/26: Episode 30",
+    "parent_id": "m002fyxc",
+    "parent_position": 30,
+    "tleo_id": "b006mk1s",
+    "release_date": "13 Apr 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 30",
+    "synopses": {
+     "large": "Clive Myrie presents the last semi-final of the classic quiz where contenders return to the black chair under the glare of the spotlight and the ticking clock to win the remaining place in the grand final.\n\nThe specialist subjects are Amelia Earhart, Sir Laurence Olivier, the red wines of Burgundy and the songs of Sir No\u00ebl Coward.",
+     "small": "Specialist subjects include Amelia Earhart and Sir Laurence Olivier.",
+     "medium": "Clive Myrie asks the questions in the last semi-final. The specialist subjects include Amelia Earhart, Sir Laurence Olivier, the red wines of Burgundy and the songs of Sir No\u00ebl Coward.",
+     "editorial": "Contenders take questions on Amelia Earhart, Sir Laurence Olivier and wines of Burgundy"
+    }
+   },
+   {
+    "id": "m002ttrj",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2025/26: Episode 29",
+    "parent_id": "m002fyxc",
+    "parent_position": 29,
+    "tleo_id": "b006mk1s",
+    "release_date": "6 Apr 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 29",
+    "synopses": {
+     "large": "Clive Myrie presents the penultimate semi-final of the classic quiz where contenders return to the black chair under the glare of the spotlight and the ticking clock to win a place in the grand final.\n\nThe specialist subjects are Yellowstone National Park, JRR Tolkien's The Silmarillion, the Irish \u2018pirate queen\u2019 Grace O'Malley and the England men's team at the Fifa World Cup.",
+     "small": "Subjects include The Silmarillion and the England men's team at the Fifa World Cup.",
+     "medium": "Clive Myrie asks the questions in another semi-final. The specialist subjects include Yellowstone National Park, The Silmarillion and the England Men's Team at the Fifa World Cup.",
+     "editorial": "Semi-finalists take on The Silmarillion, Yellowstone Park, Grace O'Malley and England"
+    }
+   },
+   {
+    "id": "m002thwc",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2025/26: Episode 28",
+    "parent_id": "m002fyxc",
+    "parent_position": 28,
+    "tleo_id": "b006mk1s",
+    "release_date": "30 Mar 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 28",
+    "synopses": {
+     "large": "Clive Myrie presents the fourth semi-final of the classic quiz where contenders return to the black chair under the glare of the spotlight and the ticking clock to win a place in the grand final.\n\nThe specialist subjects are the composer Georg Friedrich H\u00e4ndel, the films of Christopher Nolan, the military leader Hannibal and the US Masters tournament from 1990 to the present.",
+     "small": "Semi-final subjects include Georg Friedrich H\u00e4ndel and the films of Christopher Nolan.",
+     "medium": "Clive Myrie asks the questions in another semi-final. Specialist subjects include Georg Friedrich H\u00e4ndel, the films of Christopher Nolan and the US Masters tournament from 1990 to the present.",
+     "editorial": "Semi-finalists are tested on Christopher Nolan, Handel, Hannibal and the US Masters"
+    }
+   },
+   {
+    "id": "m002t611",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2025/26: Episode 27",
+    "parent_id": "m002fyxc",
+    "parent_position": 27,
+    "tleo_id": "b006mk1s",
+    "release_date": "23 Mar 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 27",
+    "synopses": {
+     "large": "Clive Myrie presents the third semi-final of the classic quiz where contenders return to the black chair under the glare of the spotlight and the ticking clock to win a place in the grand final.\n\nThe specialist subjects this time are Clint Eastwood's western films, the Dutch painter Hieronymus Bosch, the studio albums of Bruce Springsteen and the footballer Cyrille Regis.",
+     "small": "Subjects include Hieronymus Bosch, Bruce Springsteen and Cyrille Regis.",
+     "medium": "Clive Myrie asks the questions in another semi-final. Specialist subjects include Clint Eastwood's western films and the footballer Cyrille Regis.",
+     "editorial": "Contenders take questions on Clint Eastwood's westerns, and footballer Cyrille Regis"
+    }
+   },
+   {
+    "id": "m002sw63",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2025/26: Episode 26",
+    "parent_id": "m002fyxc",
+    "parent_position": 26,
+    "tleo_id": "b006mk1s",
+    "release_date": "16 Mar 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 26",
+    "synopses": {
+     "large": "Clive Myrie presents another semi-final of the classic quiz where contenders return to the black chair under the glare of the spotlight and the ticking clock, with a place in the grand final on the line. The specialist subjects are Jeff Buckley, the managerial career of Rafael Ben\u00edtez, Andy Warhol and the classic Routemaster bus.",
+     "small": "Semi-final subjects include Andy Warhol and the classic Routemaster bus.",
+     "medium": "Clive Myrie asks the questions in another semi-final. The specialist subjects are Jeff Buckley, the managerial career of Rafael Ben\u00edtez, Andy Warhol and the classic Routemaster bus.",
+     "editorial": "Contenders take questions on Andy Warhol, Jeff Buckley and the classic Routemaster bus"
+    }
+   },
+   {
+    "id": "m002sjp1",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2025/26: Episode 25",
+    "parent_id": "m002fyxc",
+    "parent_position": 25,
+    "tleo_id": "b006mk1s",
+    "release_date": "9 Mar 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Episode 25",
+    "synopses": {
+     "large": "Clive Myrie presents the first semi-final of the classic quiz where contenders return to the black chair under the glare of the spotlight and the ticking clock to compete for a place in the grand final.\n\nThe specialist subjects are the television comedy-drama series Fleabag, the British scientist Michael Faraday, the presidency of Ronald Reagan and British marine invertebrates.",
+     "small": "The specialist subjects include Fleabag and the presidency of Ronald Reagan.",
+     "medium": "Clive Myrie asks the questions in the first semi-final. The specialist subjects include Fleabag, Michael Faraday, the presidency of Ronald Reagan and British marine invertebrates.",
+     "editorial": "Contenders take questions on Fleabag, Michael Faraday and the presidency of Ronald Reagan"
+    }
+   },
+   {
+    "id": "m002vggq",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2025/26: 31. Final",
+    "parent_id": "m002fyxc",
+    "parent_position": 31,
+    "tleo_id": "b006mk1s",
+    "release_date": "20 Apr 2026",
+    "numeric_tleo_position": null,
+    "original_title": "Final",
+    "synopses": {
+     "large": "Clive Myrie presents the grand final of the classic quiz where six contenders return to the black chair in a bid to become the Mastermind champion and take home the coveted Glass Bowl.\n\nThe specialist subjects are Dame Julie Andrews, the films of Danny Boyle, Beatrix Potter, Robert Burns, Notre-Dame de Paris and the astronaut Jim Lovell.",
+     "small": "Six contenders return to the black chair in a bid to become the Mastermind Champion.",
+     "medium": "Clive Myrie asks the questions in the grand final. Subjects are Dame Julie Andrews, The Films of Danny Boyle, Beatrix Potter, Robert Burns, Notre-Dame Cathedral and Jim Lovell.",
+     "editorial": "The Grand Final. Six contenders are left in the battle for the ultimate prize in quizzing"
+    }
+   },
+   {
+    "id": "m002chzx",
+    "type": "episode",
+    "title": "Mastermind",
+    "subtitle": "2024/25: 31. The Final",
+    "parent_id": "m00220dq",
+    "parent_position": 31,
+    "tleo_id": "b006mk1s",
+    "release_date": "19 May 2025",
+    "numeric_tleo_position": null,
+    "original_title": "The Final",
+    "synopses": {
+     "large": "Clive Myrie presents the grand final of the classic quiz where six contenders return to the black chair in a bid to become the Mastermind champion and take home the coveted Glass Bowl. \n\nThe specialist subjects are the stage plays of Sir Tom Stoppard, the 1953 ascent of Mount Everest, the music of Led Zeppelin, penguins, the German mathematician Emmy Noether, and the Empire State Building.",
+     "small": "Subjects include the stage plays of Sir Tom Stoppard and the music of Led Zeppelin.",
+     "medium": "Clive Myrie asks the questions in the grand final. The specialist subjects include the stage plays of Sir Tom Stoppard, the music of Led Zeppelin, penguins, and the Empire State Building.",
+     "editorial": "The Final. Contenders take their last trip to the chair to aim for quizzing\u2019s top honour"
+    }
+   }
+  ],
+  "programme": null
+ }
+}

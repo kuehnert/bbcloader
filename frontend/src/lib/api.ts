@@ -87,6 +87,7 @@ export interface Info {
 export interface Episode {
   id: string;
   series: number | null;
+  label?: string | null;
   number: number | null;
   name: string;
   date: string | null;

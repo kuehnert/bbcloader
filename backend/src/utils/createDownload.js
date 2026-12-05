@@ -146,8 +146,10 @@ const createFromEpisode = async (programmeTitle, episode, { single = false } = {
     download.isFilm = true;
   } else {
     download.programme = programmeName(programmeTitle);
+    // year-style series ("2026/27") have no number Plex would know: checked by hand in the queue
+    const where = episode.label ? ` ${episode.label.replace('/', '-')}${episode.number != null ? ` Episode ${episode.number}` : ''}` : '';
     download.episodeTitle = safe(episode.name) || null;
-    download.filename = safe(`${download.programme} ${episode.name || episode.id}`);
+    download.filename = safe(`${download.programme}${where} ${episode.name || (where ? '' : episode.id)}`);
     download.tagged = false;
     download.isFilm = false;
   }
