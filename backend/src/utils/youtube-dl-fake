@@ -1,32 +1,42 @@
 #!/usr/bin/env node
-const yargs = require("yargs");
-const fs = require("fs");
+// Fake yt-dlp for local development: set YTDLP_BIN to this file.
+// Pretends to download video and audio (with progress lines like the real one),
+// then writes a file of FAKE_SIZE bytes (default 50 MB) instead of a video.
+const fs = require('fs');
 
-// --quiet --sub-lang "en" --write-sub --output filename.mp4 url
-const argv = yargs
-  .command("youtube-dl-fake", "fakes youtube-dl :D")
-  .option("quiet", {
-    description: "Keeps shtum",
-    type: "boolean",
-  })
-  .option("sub-lang", {
-    description: "select subtitle language",
-    type: "string",
-  })
-  .option("write-sub", {
-    description: "write subtitles into file",
-    type: "boolean",
-  })
-  .option("output", {
-    description: "ouput video file",
-    type: "string",
-  }).argv;
+const args = process.argv.slice(2);
+const format = args.includes('--merge-output-format') ? args[args.indexOf('--merge-output-format') + 1] : 'mp4';
+const output = args[args.indexOf('--output') + 1].replace('%(ext)s', format);
+const url = args[args.length - 1];
+const seconds = Number(process.env.YOUTUBE_DEV_DELAY) || 1;
+const size = Number(process.env.FAKE_SIZE) || 50e6;
+const progress = args.includes('--progress-template');
 
-console.log("youtube-dl-fake started");
-// console.log("argv", argv);
-const content = `URL: ${argv._[0]}\nFILENAME: ${argv.output}\n`;
-fs.writeFileSync(argv.output, content);
-
-setTimeout(() => {
-  console.log("youtube-dl-fake finiss!");
-}, 1000 * process.env.YOUTUBE_DEV_DELAY); // x seconds
+console.log('[ytdlp-fake] started');
+const streams = [['video=5070000', 'avc1.640020', size * 0.97, 'none'], ['audio_eng=128000', 'none', size * 0.03, 'mp4a.40.2']];
+const steps = Math.max(1, seconds * 2);
+let step = 0;
+const timer = setInterval(() => {
+  step += 1;
+  if (progress) {
+    const [id, vcodec, total, acodec] = streams[step <= steps / 2 ? 0 : 1];
+    const local = step <= steps / 2 ? step / (steps / 2) : (step - steps / 2) / (steps / 2);
+    const downloaded = Math.round(total * Math.min(1, local));
+    // HLS: only an estimate, like BBC iPlayer streams
+    console.log(`BBCPROG|${id}|${vcodec}|${downloaded}|NA|${Math.round(total)}|${(total / (seconds / 2)).toFixed(1)}|${Math.round((1 - local) * seconds / 2)}|${Math.round(local * 200)}|200|${acodec}`);
+  }
+  if (process.env.FAKE_FAIL && step >= steps / 3) {
+    console.log('[hls] Downloading m3u8 manifest');
+    console.error(`ERROR: [bbc.co.uk] ${url.split('/')[5]}: ${process.env.FAKE_FAIL}`);
+    process.exit(1);
+  }
+  if (step >= steps) {
+    clearInterval(timer);
+    console.log(`[Merger] Merging formats into "${output}"`);
+    const fd = fs.openSync(output, 'w');
+    fs.ftruncateSync(fd, size);
+    fs.writeSync(fd, `URL: ${url}\n`, 0);
+    fs.closeSync(fd);
+    setTimeout(() => console.log('[ytdlp-fake] finished'), 500);
+  }
+}, 500);

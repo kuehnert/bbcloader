@@ -1,77 +1,41 @@
 {
   "name": "bbcloader-frontend",
-  "version": "0.3.1",
+  "version": "4.0.0",
   "private": true,
   "scripts": {
-    "start": "BROWSER=none react-scripts start",
-    "build": "npm run clean && react-scripts build",
-    "clean": "rimraf build/{*,.*}",
-    "clear": "rimraf node_modules/{*,.*} build/{*,.*} package-lock.json",
-    "deploy": "env-path -p .env.production npm run build && rsync -az --exclude \".env\"  --force --delete --progress -e \"ssh -p22\" build/ mk@bbc.kuehnert.it:~/sites/bbcloader-webapp/",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
+    "start": "vite",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
   },
   "dependencies": {
-    "@mdi/js": "5.9.55",
-    "@mdi/react": "1.5.0",
-    "@reduxjs/toolkit": "1.5.1",
-    "axios": "0.21.1",
-    "classnames": "2.3.1",
-    "date-fns": "^2.21.3",
-    "dotenv": "10.0.0",
-    "formik": "2.2.8",
-    "jsonwebtoken": "^8.5.1",
-    "lodash": "4.17.21",
-    "normalizr": "3.6.1",
-    "primeflex": "2.0.0",
-    "primeicons": "4.1.0",
-    "primereact": "6.3.2",
-    "react": "17.0.2",
-    "react-dom": "17.0.2",
-    "react-redux": "7.2.4",
-    "react-router-dom": "5.2.0",
-    "react-scripts": "4.0.3",
-    "react-transition-group": "4.4.1",
-    "redux": "4.1.0",
-    "validator": "13.6.0",
-    "yup": "0.32.9"
+    "@fontsource/atkinson-hyperlegible": "^5.1.1",
+    "@fontsource/vt323": "^5.1.1",
+    "@hookform/resolvers": "^3.10.0",
+    "@radix-ui/react-alert-dialog": "^1.1.4",
+    "@radix-ui/react-dialog": "^1.1.4",
+    "@tanstack/react-query": "^5.62.11",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "jwt-decode": "^4.0.0",
+    "lucide-react": "^0.469.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-hook-form": "^7.54.2",
+    "react-router": "^7.1.1",
+    "sonner": "^1.7.1",
+    "tailwind-merge": "^2.6.0",
+    "zod": "^3.24.1"
   },
   "devDependencies": {
-    "@types/classnames": "2.3.1",
-    "@types/jsonwebtoken": "^8.5.1",
-    "@types/lodash": "4.14.170",
-    "@types/node": "15.6.1",
-    "@types/react": "17.0.8",
-    "@types/react-dom": "17.0.5",
-    "@types/react-redux": "7.1.16",
-    "@types/react-router-dom": "5.1.7",
-    "@types/yup": "0.29.11",
-    "@typescript-eslint/eslint-plugin": "4.25.0",
-    "@typescript-eslint/parser": "4.25.0",
-    "env-path": "1.0.7",
-    "eslint": "^7.27.0",
-    "eslint-config-prettier": "8.3.0",
-    "eslint-plugin-prettier": "3.4.0",
-    "eslint-plugin-react": "7.23.2",
-    "node-sass": "6.0.0",
-    "prettier": "2.3.0",
-    "rimraf": "^3.0.2",
-    "tsconfig-paths-webpack-plugin": "3.5.1",
-    "typescript": "4.3.2"
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
   },
-  "eslintConfig": {
-    "extends": "react-app"
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
-  }
+  "type": "module"
 }

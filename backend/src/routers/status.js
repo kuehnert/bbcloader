@@ -1,32 +1,42 @@
 const express = require('express');
 const router = new express.Router();
 const auth = require('../middleware/auth');
-const _ = require('lodash');
-const Download = require('../models/download');
-const fetchEpisodes = require('../utils/fetchEpisodes');
-const createDownload = require('../utils/createDownload');
 const startDownload = require('../utils/startDownload');
 const { shareAvailable, getEnv } = require('../utils/shareAvailable');
 const debug = require('../utils/debug');
+const { checkPublicIP } = require('../utils/publicIP');
+const plex = require('../utils/plex');
+const progress = require('../utils/progress');
+const diskSpace = require('../utils/diskSpace');
 
 // FETCH STATUS
 router.get('/status', auth, async (req, res) => {
-  console.log('downloadsActive', downloadsActive);
-  console.log('global.downloadsActive', global.downloadsActive);
-
+  const { ip, country } = await checkPublicIP();
   const payload = {
-    currentDownload,
+    currentDownload: global.currentDownload,
+    progress: global.currentDownload ? progress.get() : null,
+    disk: diskSpace.status(),
+    lowSpace: diskSpace.lowSpace(),
     shareAvailable: shareAvailable(),
     lastUpdate: new Date(),
-    downloadsActive,
+    downloadsActive: global.downloadsActive,
     env: getEnv(),
+    publicIP: ip,
+    country,
+    requiredCountry: process.env.REQUIRE_COUNTRY || null,
+    plex: plex.status(),
   };
 
   debug(payload);
   res.send(payload);
 });
 
-router.post('/toggleDownloads', auth, async (req, res) => {
+router.post('/plex/refresh', auth, async (req, res) => {
+  await plex.refresh(true);
+  res.send(plex.status());
+});
+
+router.post('/toggleDownloads', auth, (req, res) => {
   global.downloadsActive = !global.downloadsActive;
   res.send(global.downloadsActive);
   if (global.downloadsActive) {
