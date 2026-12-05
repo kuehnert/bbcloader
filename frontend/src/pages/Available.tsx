@@ -187,6 +187,7 @@ export default function Available() {
               <div className="min-w-0 flex-1 basis-80">
                 <p className="font-bold">
                   {p.title}
+                  {p.imdbRating && <span className="ml-2 text-[0.9rem] font-normal text-signal" title="IMDb-Score">★ {p.imdbRating}</span>}
                   {p.addedOn === newest && <span className="ml-2 rounded bg-signal px-1.5 py-0.5 text-[0.8rem] text-night">neu</span>}
                   {p.inPlex && <span className="ml-2 rounded bg-cyan/15 px-1.5 py-0.5 text-[0.8rem] text-cyan">in Plex</span>}
                 </p>

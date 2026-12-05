@@ -66,6 +66,22 @@ export interface Programme {
   // null until the BBC episode list has been fetched
   totalEpisodes?: number | null;
   plexEpisodes?: number;
+  imdbRating?: string | null;
+}
+
+export interface Info {
+  configured: boolean;
+  notFound?: boolean;
+  imdbID?: string;
+  imdbRating?: string | null;
+  imdbVotes?: string | null;
+  actors?: string[];
+  director?: string | null;
+  creator?: string | null;
+  genre?: string | null;
+  year?: string | null;
+  plot?: string | null;
+  matchedTitle?: string;
 }
 
 export interface Episode {

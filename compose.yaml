@@ -67,6 +67,8 @@ services:
       AVAILABLE_GROUPS: ${AVAILABLE_GROUPS:-p05pn9jr}
       PLEX_URL: ${PLEX_URL:-}
       PLEX_TOKEN: ${PLEX_TOKEN:-}
+      # IMDb score and cast on request (free key: https://www.omdbapi.com/apikey.aspx)
+      OMDB_API_KEY: ${OMDB_API_KEY:-}
       DEBUG: ${DEBUG:-false}
       # only for display in the web UI
       NAS_HOST: ${NAS_HOST:-}

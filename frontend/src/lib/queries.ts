@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { api, type Download, type Episode, type Programme, type Status } from './api';
+import { api, type Download, type Episode, type Info, type Programme, type Status } from './api';
 
 export const useStatus = () =>
   useQuery({
@@ -67,6 +67,16 @@ export const useEpisodes = (id: string | null) =>
     enabled: !!id,
     staleTime: 0,
     gcTime: 0,
+  });
+
+// IMDb data: looked up when the details are opened, not before
+export const useInfo = (id: string | null) =>
+  useQuery({
+    queryKey: ['info', id],
+    queryFn: () => api<Info>(`/available/${id}/info`),
+    enabled: !!id,
+    staleTime: Infinity,
+    retry: false,
   });
 
 export const useDownloadEpisodes = () => {

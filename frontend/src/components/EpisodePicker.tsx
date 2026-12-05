@@ -3,8 +3,55 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import type { Episode, Programme } from '@/lib/api';
-import { useDownloadEpisodes, useEpisodes } from '@/lib/queries';
+import { useQueryClient } from '@tanstack/react-query';
+import { useDownloadEpisodes, useEpisodes, useInfo } from '@/lib/queries';
 import { cn, episodeCode } from '@/lib/utils';
+
+function InfoBox({ id }: { id: string }) {
+  const { data, isLoading, error } = useInfo(id);
+  const qc = useQueryClient();
+  // the list shows the score from now on
+  useEffect(() => {
+    if (data?.imdbRating) qc.invalidateQueries({ queryKey: ['available'] });
+  }, [data?.imdbRating, qc]);
+
+  if (isLoading) return <p className="mb-4 text-muted">Lädt IMDb-Daten…</p>;
+  if (error) return <p className="mb-4 text-[0.95rem] text-alarm">IMDb-Daten: {error.message}</p>;
+  if (!data?.configured) return <p className="mb-4 text-[0.95rem] text-muted">Für IMDb-Score und Besetzung fehlt OMDB_API_KEY.</p>;
+  if (data.notFound) return <p className="mb-4 text-[0.95rem] text-muted">Bei OMDb wurde dazu nichts gefunden.</p>;
+
+  return (
+    <div className="mb-4 rounded-lg bg-panel p-4">
+      <p className="flex flex-wrap items-baseline gap-x-4">
+        {data.imdbRating && (
+          <span className="text-xl font-bold text-signal">
+            ★ {data.imdbRating}
+            <span className="text-[0.9rem] font-normal text-muted"> / 10{data.imdbVotes && ` (${data.imdbVotes} Stimmen)`}</span>
+          </span>
+        )}
+        {data.year && <span className="text-muted">{data.year}</span>}
+        {data.genre && <span className="text-muted">{data.genre}</span>}
+        {data.imdbID && (
+          <a href={`https://www.imdb.com/title/${data.imdbID}/`} target="_blank" rel="noreferrer" title={`Treffer bei OMDb: ${data.matchedTitle}`}>
+            auf IMDb ansehen
+          </a>
+        )}
+      </p>
+      {data.actors && data.actors.length > 0 && (
+        <p className="mt-2">
+          <span className="font-bold">Besetzung:</span> {data.actors.join(', ')}
+        </p>
+      )}
+      {(data.director || data.creator) && (
+        <p className="text-[0.95rem] text-paper/85">
+          {data.director && `Regie: ${data.director}. `}
+          {data.creator && `Buch: ${data.creator}.`}
+        </p>
+      )}
+      {data.plot && <p className="mt-1 text-[0.95rem] text-paper/85">{data.plot}</p>}
+    </div>
+  );
+}
 
 const badge = (e: Episode) => {
   if (e.downloaded) return { text: 'schon geladen', tone: 'text-ok' };
@@ -51,6 +98,7 @@ export default function EpisodePicker({ programme, onClose }: { programme: Progr
       title={programme?.title ?? ''}
       description={episodes ? `${episodes.length} Folgen im iPlayer, ${inPlex} davon in Plex.` : undefined}
     >
+      {programme && <InfoBox key={programme.id} id={programme.id} />}
       {isLoading && <p className="text-muted">Lädt die Folgenliste von der BBC…</p>}
       {error && <p className="text-alarm">{error.message}</p>}
       {episodes?.length === 0 && <p className="text-muted">Die BBC meldet keine Folgen.</p>}

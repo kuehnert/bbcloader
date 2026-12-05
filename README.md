@@ -187,6 +187,14 @@ die aufgerufene Adresse und einen Tipp; dort lässt sich die Verbindung auch neu
 | Verbindung abgelehnt | Der Rechner antwortet, aber Plex nicht: falscher Port oder Plex läuft nicht. |
 | Token ungültig (HTTP 401) | `PLEX_TOKEN` neu auslesen. |
 
+### IMDb-Score und Besetzung
+
+Mit `OMDB_API_KEY` (kostenlos auf <https://www.omdbapi.com/apikey.aspx>, 1000 Abfragen pro Tag) zeigt
+die Folgenübersicht einer Sendung IMDb-Score, Stimmenzahl, Besetzung, Regie und Handlung. Abgefragt
+wird nur, wenn du eine Sendung öffnest; das Ergebnis wird gespeichert (90 Tage, „nicht gefunden“ 7 Tage)
+und der Score erscheint danach auch in der Liste. Die Zuordnung läuft über den Titel und kann bei
+gleichnamigen Sendungen danebenliegen; der Link zur IMDb-Seite hilft beim Prüfen.
+
 ### Hinweise
 
 * yt-dlp wird bei jedem Containerstart aktualisiert (`YTDLP_AUTO_UPDATE`). Wenn Downloads plötzlich
