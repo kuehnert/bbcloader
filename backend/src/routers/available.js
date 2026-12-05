@@ -8,31 +8,41 @@ const fetchAvailable = require('../utils/fetchAvailable');
 const { getEpisodes, syncEpisodes } = require('../utils/fetchEpisodeList');
 const createDownload = require('../utils/createDownload');
 const startDownload = require('../utils/startDownload');
+const { isFilm, firstYear, item, runBackfill } = require('../utils/scores');
 const plex = require('../utils/plex');
 const omdb = require('../utils/omdb');
 const Info = require('../models/info');
 
-// Year the programme first appeared: earliest release date of its episodes
-const firstYear = (episodes) => {
-  const years = (episodes || []).map((e) => Number((e.date || '').match(/\d{4}/)?.[0])).filter(Boolean);
-  return years.length ? Math.min(...years) : null;
-};
-
-// Adds year, Plex status and episode counts (total from the BBC, in Plex) to a programme.
-// Counts are null until the BBC episode list has been fetched.
-const describe = (a, episodes, imdbRating = null) => {
+// Adds year, kind, Plex state, episode counts and IMDb data to a programme. Counts are null until the BBC
+// episode list has been fetched. downloads: bbcID -> finished (see Download.states)
+const describe = (a, episodes, summary = null, downloads = new Map()) => {
   const year = firstYear(episodes);
   const { inPlex, plexEpisodes, status } = plex.describeProgramme(a.title, episodes, year);
+  // episodes Plex does not have yet, but that are in the queue (or running) or already downloaded
+  const missing = episodes && status ? episodes.filter((e) => status[e.id] === 'none') : [];
   return {
-    programme: { ...a, year, imdbRating, inPlex, totalEpisodes: episodes ? episodes.length : null, plexEpisodes },
+    programme: {
+      ...a,
+      year,
+      isFilm: isFilm(a, episodes),
+      imdbRating: summary?.imdbRating || null,
+      actors: summary?.actors || [],
+      infoChecked: !!summary,
+      inPlex,
+      totalEpisodes: episodes ? episodes.length : null,
+      plexEpisodes,
+      queuedEpisodes: missing.filter((e) => downloads.get(e.id) === false).length,
+      loadedEpisodes: missing.filter((e) => downloads.get(e.id) === true).length,
+    },
     status,
   };
 };
 
 const withPlex = (list) => {
   const lists = Episodes.all();
-  const ratings = Info.ratings(); // only what has been looked up before
-  return list.map((a) => describe(a, lists.get(a.id), ratings.get(a.id) || null).programme);
+  const summaries = Info.summaries(); // only what has been looked up before
+  const downloads = Download.states();
+  return list.map((a) => describe(a, lists.get(a.id), summaries.get(a.id), downloads).programme);
 };
 
 router.get('/available', auth, async (req, res) => {
@@ -43,7 +53,7 @@ router.get('/available', auth, async (req, res) => {
 // Fetch the list from the BBC now (instead of waiting for the daily update)
 router.post('/available/refresh', auth, async (req, res) => {
   await Promise.all([fetchAvailable(true), plex.refresh(true)]);
-  syncEpisodes(); // in the background, takes a while
+  syncEpisodes().then(runBackfill); // in the background, takes a while
   res.send(withPlex(Available.findAll()));
 });
 
@@ -77,12 +87,25 @@ router.get('/available/:id/info', auth, async (req, res) => {
 
   try {
     const episodes = Episodes.get(programme.id)?.episodes;
-    const info = await omdb.getInfo({ ...programme, year: firstYear(episodes) }, { isFilm: episodes?.length === 1, force: !!req.query.fresh });
+    const { programme: p, isFilm: film } = item(programme, episodes);
+    const info = await omdb.getInfo(p, { isFilm: film, force: !!req.query.fresh });
     res.send({ configured: true, ...info });
   } catch (error) {
     console.error(`OMDb ${programme.title}:`, error.message);
     res.status(502).send({ error: error.message });
   }
+});
+
+// Scores for the programmes the page shows right now (up to 40), so the list can show them.
+// Returns the summaries of the ones now known.
+router.post('/available/infos', auth, async (req, res) => {
+  if (!omdb.configured()) return res.send({ configured: false, summaries: {} });
+  const ids = Array.isArray(req.body.ids) ? req.body.ids.slice(0, 40) : [];
+  const lists = Episodes.all();
+  const wanted = Available.findAll().filter((p) => ids.includes(p.id));
+  await omdb.ensureMany(wanted.map((p) => item(p, lists.get(p.id))));
+  const summaries = Info.summaries();
+  res.send({ configured: true, summaries: Object.fromEntries(ids.filter((id) => summaries.has(id)).map((id) => [id, summaries.get(id)])) });
 });
 
 // Queue the chosen episodes
@@ -96,7 +119,7 @@ router.post('/available/:id/download', auth, async (req, res) => {
   try {
     const episodes = await getEpisodes(programme.id);
     const chosen = episodes.filter((e) => episodeIds.includes(e.id));
-    const single = episodes.length === 1;
+    const single = isFilm(programme, episodes);
     const results = [];
     for (const e of chosen) {
       results.push(await createDownload.fromEpisode(programme.title, e, { single }));

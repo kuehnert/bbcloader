@@ -73,7 +73,7 @@ setInterval(startNextDownload, global.downloadInterval);
 startNextDownload();
 
 // Update the list of available programmes and their episode lists once a day
-const updateAvailable = () => fetchAvailable().then(syncEpisodes).catch((e) => console.error(e.message));
+const updateAvailable = () => fetchAvailable().then(syncEpisodes).then(require('./utils/scores').runBackfill).catch((e) => console.error(e.message));
 setInterval(updateAvailable, 60 * 60 * 1000);
 updateAvailable();
 plex.refresh();

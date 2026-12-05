@@ -53,7 +53,16 @@ export interface Status {
   country: string | null;
   requiredCountry: string | null;
   plex: { configured: boolean; ok?: boolean; url?: string; error?: PlexError | null; loadedAt?: number | null; films?: number; shows?: number; episodes?: number };
-  omdb: { configured: boolean; keyHint: string | null; last: { ok: boolean; message: string; at: number } | null };
+  omdb: {
+    configured: boolean;
+    keyHint: string | null;
+    last: { ok: boolean; message: string; at: number } | null;
+    callsToday: number;
+    dailyLimit: number;
+    backgroundLimit: number;
+    background: { running: boolean; lastRunAt: number | null; fetched: number };
+  };
+  available: { at: number | null; sources: { source: string; ok: boolean; count?: number; added?: number; error?: string }[] };
   update: {
     version: string | null;
     ref: string;
@@ -81,6 +90,14 @@ export interface Programme {
   imdbRating?: string | null;
   // first year on iPlayer (release date of the earliest episode), null until the episodes are known
   year?: number | null;
+  kind?: 'film' | null;
+  isFilm?: boolean;
+  actors?: string[];
+  // false: OMDb has not been asked yet; true: asked (imdbRating is null if it knows nothing)
+  infoChecked?: boolean;
+  // episodes that are in the queue or running / already downloaded, but not in Plex yet
+  queuedEpisodes?: number;
+  loadedEpisodes?: number;
 }
 
 export interface Info {

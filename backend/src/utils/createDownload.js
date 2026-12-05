@@ -142,7 +142,8 @@ const createFromEpisode = async (programmeTitle, episode, { single = false } = {
     download.programme = year ? `${programmeName(programmeTitle)} (${year})` : programmeName(programmeTitle);
     download.year = year;
     download.filename = download.programme;
-    download.tagged = false;
+    // title and year come from the BBC's own data, so nothing needs checking by hand
+    download.tagged = !!year;
     download.isFilm = true;
   } else {
     download.programme = programmeName(programmeTitle);

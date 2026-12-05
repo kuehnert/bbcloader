@@ -16,7 +16,17 @@ const remember = (ok, message) => { last = { ok, message, at: Date.now() }; };
 
 const na = (v) => (v && v !== 'N/A' ? v : null);
 
+// Hard limit per day (the free key allows 1000) and a lower one for the background job
+const dailyLimit = () => Number(process.env.OMDB_DAILY_LIMIT) || 900;
+const backgroundLimit = () => (process.env.OMDB_BACKGROUND_LIMIT === undefined ? 600 : Number(process.env.OMDB_BACKGROUND_LIMIT) || 0);
+
 const query = async (params) => {
+  if (Info.callsToday() >= dailyLimit()) {
+    const message = `Tageslimit erreicht (${dailyLimit()} Abfragen heute), morgen geht es weiter`;
+    remember(false, message);
+    throw new Error(`OMDb: ${message}`);
+  }
+  Info.countCall();
   const url = new URL('https://www.omdbapi.com/');
   Object.entries({ ...params, apikey: apiKey(), plot: 'short' }).forEach(([k, v]) => url.searchParams.set(k, v));
   let res;
@@ -63,6 +73,10 @@ const status = () => {
     // only enough to recognise it, never the whole key
     keyHint: key ? `${key.slice(0, 2)}… (${key.length} Zeichen)` : null,
     last,
+    callsToday: Info.callsToday(),
+    dailyLimit: dailyLimit(),
+    backgroundLimit: backgroundLimit(),
+    background,
   };
 };
 
@@ -112,4 +126,40 @@ const getInfo = async (programme, { isFilm = false, force = false } = {}) => {
   return Info.get(programme.id);
 };
 
-module.exports = { configured, getInfo, status, test };
+// Looks up several programmes one after another (list items: { programme, isFilm }). Stops at the first error,
+// e.g. the daily limit. Returns how many were fetched.
+const ensureMany = async (items, { pause = 250, stopAt = dailyLimit() } = {}) => {
+  let fetched = 0;
+  for (const { programme, isFilm } of items) {
+    if (Info.has(programme.id)) continue;
+    if (Info.callsToday() >= stopAt) break;
+    try {
+      await getInfo(programme, { isFilm });
+      fetched += 1;
+    } catch (error) {
+      console.error(`OMDb ${programme.title}: ${error.message}`);
+      break;
+    }
+    await new Promise((r) => setTimeout(r, pause));
+  }
+  return fetched;
+};
+
+// Background job: fills in the scores of the programmes nobody has opened yet, slowly and within a daily budget,
+// so good programmes can be found by score. Switch off with OMDB_BACKGROUND_LIMIT=0.
+let background = { running: false, lastRunAt: null, fetched: 0 };
+const backfill = async (candidates) => {
+  if (!configured() || background.running || backgroundLimit() <= 0) return;
+  const todo = candidates().filter(({ programme }) => !Info.has(programme.id));
+  if (!todo.length || Info.callsToday() >= backgroundLimit()) return;
+  background = { ...background, running: true };
+  try {
+    const fetched = await ensureMany(todo, { pause: 500, stopAt: backgroundLimit() });
+    background = { running: false, lastRunAt: Date.now(), fetched };
+    if (fetched) console.log(`OMDb: scores for ${fetched} programmes fetched in the background (${todo.length - fetched} left)`);
+  } finally {
+    background.running = false;
+  }
+};
+
+module.exports = { configured, getInfo, ensureMany, backfill, status, test };

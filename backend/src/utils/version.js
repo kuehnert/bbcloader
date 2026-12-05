@@ -1,7 +1,7 @@
 // Which version is running, and is there a newer one? The image is built by GitHub Actions for every push
 // (see .github/workflows/docker.yml) and tagged with the commit, so the running commit can be compared with
 // the newest commit of its branch, and the registry can be asked whether the image for it exists yet.
-// Updating itself is the job of the "updater" service (Watchtower) in compose.yaml.
+// Updating itself is not done here: Dockhand (auto-update of the container) or docker compose pull does that.
 const sha = process.env.BUILD_SHA || null;
 const ref = process.env.BUILD_REF || 'master';
 const repo = process.env.BUILD_REPO || 'kuehnert/bbcloader';
