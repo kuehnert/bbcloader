@@ -14,7 +14,14 @@ RUN npm ci --omit=dev --no-audit --no-fund
 
 # ---------- Runtime ----------
 FROM node:22-bookworm-slim
-ENV NODE_ENV=production \
+# Which commit this image was built from (set by GitHub Actions), shown under "Technische Details"
+ARG GIT_SHA=
+ARG GIT_REF=
+ARG GIT_REPO=
+ENV BUILD_SHA=$GIT_SHA \
+    BUILD_REF=$GIT_REF \
+    BUILD_REPO=$GIT_REPO \
+    NODE_ENV=production \
     PORT=5000 \
     DB_PATH=/data/bbcloader.db \
     DOWNLOAD_DIR=/downloads \

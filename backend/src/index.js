@@ -77,3 +77,4 @@ const updateAvailable = () => fetchAvailable().then(syncEpisodes).catch((e) => c
 setInterval(updateAvailable, 60 * 60 * 1000);
 updateAvailable();
 plex.refresh();
+require('./utils/version').start();

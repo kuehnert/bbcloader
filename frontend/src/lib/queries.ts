@@ -39,13 +39,13 @@ const reportAdded = ({ downloads, errors }: AddResult) => {
       const unknown = errors.length - inPlex - duplicate;
 
       if (downloads.length === 1) toast.success(`„${downloads[0].filename}“ steht in der Warteschlange.`);
-      if (downloads.length > 1) toast.success(`${downloads.length} Folgen stehen in der Warteschlange.`);
+      if (downloads.length > 1) toast.success(`${downloads.length} Episoden stehen in der Warteschlange.`);
       if (inPlex) toast.info(`${inPlex} ${inPlex === 1 ? 'Video ist' : 'Videos sind'} schon in Plex und ${inPlex === 1 ? 'wurde' : 'wurden'} übersprungen.`);
       if (duplicate) toast.info(`${duplicate} ${duplicate === 1 ? 'Video war' : 'Videos waren'} schon in der Liste.`);
-      if (unknown) toast.error('Mit diesem Link kann der BBC-Loader nichts anfangen. Erwartet wird ein iPlayer-Link auf eine Folge, einen Film oder eine Serie.');
-      if (!downloads.length && !errors.length) toast.info('Unter diesem Link wurden keine Folgen gefunden.');
+      if (unknown) toast.error('Mit diesem Link kann der BBC-Loader nichts anfangen. Erwartet wird ein iPlayer-Link auf eine Episode, einen Film oder eine Serie.');
+      if (!downloads.length && !errors.length) toast.info('Unter diesem Link wurden keine Episoden gefunden.');
       const untagged = downloads.filter((d) => !d.tagged).length;
-      if (untagged) toast.info(`${untagged} ${untagged === 1 ? 'Eintrag hat' : 'Einträge haben'} keine Folgennummer und ${untagged === 1 ? 'muss' : 'müssen'} in der Warteschlange erst geprüft werden.`);
+      if (untagged) toast.info(`${untagged} ${untagged === 1 ? 'Eintrag hat' : 'Einträge haben'} keine Episodennummer und ${untagged === 1 ? 'muss' : 'müssen'} in der Warteschlange erst geprüft werden.`);
 };
 
 export const useAddDownload = () => {
@@ -171,6 +171,28 @@ export const useRefreshPlex = () => {
       if (plex.ok) toast.success(`Plex geladen: ${plex.films} Filme, ${plex.shows} Serien.`);
       else toast.error(`Plex: ${plex.error?.message || 'unbekannter Fehler'}`);
     },
+    onError,
+  });
+};
+
+export const useTestOmdb = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<Status['omdb']>('/omdb/test', { method: 'POST' }),
+    onSuccess: (omdb) => {
+      qc.invalidateQueries({ queryKey: ['status'] });
+      if (omdb.last?.ok) toast.success('OMDb-Key funktioniert.');
+      else toast.error(omdb.last?.message || 'OMDb-Key fehlt.');
+    },
+    onError,
+  });
+};
+
+export const useCheckUpdate = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => api<Status['update']>('/update/check', { method: 'POST' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['status'] }),
     onError,
   });
 };

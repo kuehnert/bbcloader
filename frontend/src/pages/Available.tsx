@@ -14,21 +14,24 @@ const letterOf = (title: string) => {
   return c >= 'A' && c <= 'Z' ? c : '#';
 };
 
-type PlexFilter = 'all' | 'none' | 'missing' | 'complete';
+type PlexFilter = 'all' | 'partial' | 'none' | 'complete';
 const complete = (p: Programme) => p.totalEpisodes != null && p.totalEpisodes > 0 && (p.plexEpisodes ?? 0) >= p.totalEpisodes;
+const inPlex = (p: Programme) => !!p.inPlex || (p.plexEpisodes ?? 0) > 0;
+// some episodes are in Plex, but not all (or not known yet): new episodes may have come out
+const partial = (p: Programme) => inPlex(p) && !complete(p);
 
 const selectClass =
   'h-11 rounded-md bg-night px-3 text-paper ring-1 ring-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-signal';
 
 function Counts({ p }: { p: Programme }) {
-  const inPlex = p.plexEpisodes ?? 0;
+  const count = p.plexEpisodes ?? 0;
   if (p.totalEpisodes == null) {
-    return <span>{inPlex > 0 ? `${inPlex} Folgen in Plex, Gesamtzahl wird noch ermittelt` : 'Folgenzahl wird noch ermittelt'}</span>;
+    return <span>{count > 0 ? `${count} Episoden in Plex, Gesamtzahl wird noch ermittelt` : 'Episodenzahl wird noch ermittelt'}</span>;
   }
   const done = complete(p);
   return (
-    <span className={cn(done ? 'text-ok' : inPlex > 0 && 'text-cyan')}>
-      {p.totalEpisodes} {p.totalEpisodes === 1 ? 'Folge' : 'Folgen'} im iPlayer, {inPlex} in Plex
+    <span className={cn(done ? 'text-ok' : count > 0 && 'text-cyan')}>
+      {p.totalEpisodes} {p.totalEpisodes === 1 ? 'Episode' : 'Episoden'} im iPlayer, {count} in Plex
       {done && ' ✔'}
     </span>
   );
@@ -63,21 +66,22 @@ export default function Available() {
 
   const newest = data?.[0]?.addedOn;
   const genres = useMemo(() => [...new Set((data || []).flatMap((p) => p.categories))].sort((a, b) => a.localeCompare(b)), [data]);
-  const letters = useMemo(() => new Set((data || []).map((p) => letterOf(p.title))), [data]);
-  const filtered = useMemo(() => {
+  // everything except the letter, so the letter bar can grey out letters without matches
+  const matching = useMemo(() => {
     const q = query.trim().toLowerCase();
     return (data || []).filter(
       (p) =>
         (!onlyNew || p.addedOn === newest) &&
         (plexFilter === 'all' ||
-          (plexFilter === 'none' && !p.inPlex) ||
-          (plexFilter === 'missing' && !complete(p)) ||
+          (plexFilter === 'partial' && partial(p)) ||
+          (plexFilter === 'none' && !inPlex(p)) ||
           (plexFilter === 'complete' && complete(p))) &&
         (!genre || p.categories.includes(genre)) &&
-        (!letter || letterOf(p.title) === letter) &&
         (!q || p.title.toLowerCase().includes(q) || p.categories.some((c) => c.toLowerCase().includes(q))),
     );
-  }, [data, query, onlyNew, plexFilter, genre, letter, newest]);
+  }, [data, query, onlyNew, plexFilter, genre, newest]);
+  const letters = useMemo(() => new Set(matching.map((p) => letterOf(p.title))), [matching]);
+  const filtered = useMemo(() => (letter ? matching.filter((p) => letterOf(p.title) === letter) : matching), [matching, letter]);
 
   return (
     <section aria-labelledby="available-heading">
@@ -138,9 +142,9 @@ export default function Available() {
             setShown(PAGE);
           }}
         >
-          <option value="all">Plex: alles</option>
+          <option value="all">Alle</option>
+          <option value="partial">Unvollständig in Plex</option>
           <option value="none">Noch nicht in Plex</option>
-          <option value="missing">Folgen fehlen (ohne komplette)</option>
           <option value="complete">Komplett in Plex</option>
         </select>
       </div>
@@ -183,13 +187,17 @@ export default function Available() {
         {data && data.length > 0 && filtered.length === 0 && <p className="p-6 text-muted">Keine Sendung passt zu diesem Filter.</p>}
         <ul className="divide-y divide-line">
           {filtered.slice(0, shown).map((p) => (
-            <li key={p.id} className="flex flex-wrap items-start gap-x-6 gap-y-2 px-4 py-4">
+            <li
+              key={p.id}
+              onClick={() => setPicked(p)}
+              className="flex cursor-pointer flex-wrap items-start gap-x-6 gap-y-2 px-4 py-4 hover:bg-panel/50"
+            >
               <div className="min-w-0 flex-1 basis-80">
                 <p className="font-bold">
                   {p.title}
                   {p.imdbRating && <span className="ml-2 text-[0.9rem] font-normal text-signal" title="IMDb-Score">★ {p.imdbRating}</span>}
                   {p.addedOn === newest && <span className="ml-2 rounded bg-signal px-1.5 py-0.5 text-[0.8rem] text-night">neu</span>}
-                  {p.inPlex && <span className="ml-2 rounded bg-cyan/15 px-1.5 py-0.5 text-[0.8rem] text-cyan">in Plex</span>}
+                  {inPlex(p) && <span className="ml-2 rounded bg-cyan/15 px-1.5 py-0.5 text-[0.8rem] text-cyan">in Plex</span>}
                 </p>
                 <p className="mt-0.5 text-[0.95rem]">
                   <Counts p={p} />
@@ -205,15 +213,16 @@ export default function Available() {
                   href={`https://www.bbc.co.uk/iplayer/episodes/${p.id}`}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={(e) => e.stopPropagation()}
                   title="Im iPlayer öffnen"
                   aria-label={`${p.title} im iPlayer öffnen`}
                   className="inline-flex size-10 items-center justify-center rounded-md text-paper hover:bg-panel"
                 >
                   <ExternalLink className="size-[1.1em]" />
                 </a>
-                <Button size="sm" onClick={() => setPicked(p)} title="Folgen ansehen und auswählen">
+                <Button size="sm" onClick={() => setPicked(p)} title="Episoden ansehen und auswählen">
                   <ListChecks />
-                  Folgen
+                  Episoden
                 </Button>
               </div>
             </li>

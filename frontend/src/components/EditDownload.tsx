@@ -29,7 +29,7 @@ const schema = z
   .superRefine((v, ctx) => {
     if (!v.isFilm && v.series === undefined) ctx.addIssue({ code: 'custom', path: ['series'], message: 'Staffel fehlt.' });
     if (!v.isFilm && v.episodeNumber === undefined)
-      ctx.addIssue({ code: 'custom', path: ['episodeNumber'], message: 'Folge fehlt.' });
+      ctx.addIssue({ code: 'custom', path: ['episodeNumber'], message: 'Episode fehlt.' });
   });
 
 type Values = z.infer<typeof schema>;
@@ -128,11 +128,11 @@ export default function EditDownload({ download, onClose }: { download: Download
               <Input id="series" type="number" min={0} aria-invalid={!!errors.series} {...register('series')} />
             </div>
             <div>
-              <Label htmlFor="episodeNumber">Folge</Label>
+              <Label htmlFor="episodeNumber">Episode</Label>
               <Input id="episodeNumber" type="number" min={0} aria-invalid={!!errors.episodeNumber} {...register('episodeNumber')} />
             </div>
             <div>
-              <Label htmlFor="episodeTitle">Folgentitel</Label>
+              <Label htmlFor="episodeTitle">Episodentitel</Label>
               <Input id="episodeTitle" {...register('episodeTitle')} />
             </div>
             <div className="col-span-3 -mt-2">

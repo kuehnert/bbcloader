@@ -8,6 +8,8 @@ const { checkPublicIP } = require('../utils/publicIP');
 const plex = require('../utils/plex');
 const progress = require('../utils/progress');
 const diskSpace = require('../utils/diskSpace');
+const omdb = require('../utils/omdb');
+const version = require('../utils/version');
 
 // FETCH STATUS
 router.get('/status', auth, async (req, res) => {
@@ -25,6 +27,8 @@ router.get('/status', auth, async (req, res) => {
     country,
     requiredCountry: process.env.REQUIRE_COUNTRY || null,
     plex: plex.status(),
+    omdb: omdb.status(),
+    update: version.status(),
   };
 
   debug(payload);
@@ -34,6 +38,14 @@ router.get('/status', auth, async (req, res) => {
 router.post('/plex/refresh', auth, async (req, res) => {
   await plex.refresh(true);
   res.send(plex.status());
+});
+
+router.post('/omdb/test', auth, async (req, res) => {
+  res.send(await omdb.test());
+});
+
+router.post('/update/check', auth, async (req, res) => {
+  res.send(await version.check());
 });
 
 router.post('/toggleDownloads', auth, (req, res) => {

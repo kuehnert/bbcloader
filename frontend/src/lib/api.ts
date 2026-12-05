@@ -53,6 +53,18 @@ export interface Status {
   country: string | null;
   requiredCountry: string | null;
   plex: { configured: boolean; ok?: boolean; url?: string; error?: PlexError | null; loadedAt?: number | null; films?: number; shows?: number; episodes?: number };
+  omdb: { configured: boolean; keyHint: string | null; last: { ok: boolean; message: string; at: number } | null };
+  update: {
+    version: string | null;
+    ref: string;
+    lastCheckAt: number | null;
+    ok: boolean | null;
+    error: string | null;
+    latestSha: string | null;
+    latestDate: string | null;
+    imageReady: boolean | null;
+    updateAvailable: boolean | null;
+  };
   env: Record<string, string>;
 }
 

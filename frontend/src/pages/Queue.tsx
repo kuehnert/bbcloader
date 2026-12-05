@@ -6,7 +6,7 @@ import NowStrip from '@/components/NowStrip';
 import { Button } from '@/components/ui/button';
 import { Confirm } from '@/components/ui/dialog';
 import type { Download, Status } from '@/lib/api';
-import { downloadQueueTxt, useClearDownloads, useDeleteDownload, useQueue, useRefreshPlex, useStatus } from '@/lib/queries';
+import { downloadQueueTxt, useClearDownloads, useDeleteDownload, useQueue, useRefreshPlex, useStatus, useTestOmdb, useCheckUpdate } from '@/lib/queries';
 import { cn, episodeCode, formatBytes, formatDate } from '@/lib/utils';
 
 function Tag({ tone, children }: { tone: 'wait' | 'info' | 'warn' | 'live'; children: React.ReactNode }) {
@@ -114,7 +114,7 @@ function PlexInfo({ plex }: { plex: Status['plex'] }) {
           <>
             <dt>Bibliothek</dt>
             <dd className="text-paper">
-              {plex.films} Filme, {plex.shows} Serien, {plex.episodes} Folgen (Stand {formatDate(plex.loadedAt)})
+              {plex.films} Filme, {plex.shows} Serien, {plex.episodes} Episoden (Stand {formatDate(plex.loadedAt)})
             </dd>
           </>
         ) : null}
@@ -142,6 +142,87 @@ function PlexInfo({ plex }: { plex: Status['plex'] }) {
             <dd className="text-paper">wird geladen</dd>
           </>
         )}
+      </dl>
+    </div>
+  );
+}
+
+function OmdbInfo({ omdb }: { omdb: Status['omdb'] }) {
+  const test = useTestOmdb();
+  const last = omdb.last;
+  return (
+    <div className={`mt-6 rounded-lg p-4 ring-1 ${last && !last.ok ? 'ring-alarm' : 'ring-line'}`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h3 className="flex-1 font-bold text-paper">OMDb (IMDb-Score)</h3>
+        {omdb.configured && (
+          <Button size="sm" onClick={() => test.mutate()} disabled={test.isPending}>
+            <RefreshCw className={test.isPending ? 'animate-spin' : ''} />
+            {test.isPending ? 'Teste…' : 'Key testen'}
+          </Button>
+        )}
+      </div>
+      <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-[0.95rem]">
+        <dt>Key hinterlegt</dt>
+        <dd className={omdb.configured ? 'text-paper' : 'text-alarm'}>
+          {omdb.configured
+            ? `ja, ${omdb.keyHint}`
+            : 'nein: OMDB_API_KEY kommt im Container nicht an. In Dockhand als Stack-Variable eintragen und den Stack neu deployen (die compose.yaml muss die Variable weiterreichen).'}
+        </dd>
+        {omdb.configured && (
+          <>
+            <dt>Letzte Anfrage</dt>
+            <dd className={last ? (last.ok ? 'text-ok' : 'text-alarm') : 'text-paper'}>
+              {last ? `${last.message} (${formatDate(last.at)})` : 'noch keine. „Key testen“ prüft ihn sofort.'}
+            </dd>
+          </>
+        )}
+      </dl>
+    </div>
+  );
+}
+
+const shortSha = (sha?: string | null) => (sha ? sha.slice(0, 7) : null);
+
+function UpdateInfo({ update: u }: { update: Status['update'] }) {
+  const check = useCheckUpdate();
+  const result =
+    u.ok === null
+      ? 'noch nicht geprüft'
+      : !u.ok
+        ? `Prüfung fehlgeschlagen: ${u.error}`
+        : u.updateAvailable === null
+          ? 'Dieses Image kennt seine Version nicht (erst Images ab dem nächsten Build tun das)'
+          : !u.updateAvailable
+            ? 'Aktuell, kein neues Image'
+            : u.imageReady
+              ? 'Neues Image ist bereit, der Updater holt es innerhalb weniger Minuten'
+              : 'Neuer Stand auf GitHub, das Image wird noch gebaut';
+  const tone = u.ok === false ? 'text-alarm' : u.updateAvailable ? 'text-signal' : 'text-ok';
+  return (
+    <div className={`mt-6 rounded-lg p-4 ring-1 ${u.ok === false ? 'ring-alarm' : 'ring-line'}`}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <h3 className="flex-1 font-bold text-paper">Updates</h3>
+        <Button size="sm" onClick={() => check.mutate()} disabled={check.isPending}>
+          <RefreshCw className={check.isPending ? 'animate-spin' : ''} />
+          {check.isPending ? 'Prüfe…' : 'Jetzt prüfen'}
+        </Button>
+      </div>
+      <dl className="mt-2 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-1 text-[0.95rem]">
+        <dt>Laufende Version</dt>
+        <dd className="text-paper">{u.version ? `${shortSha(u.version)} (Branch ${u.ref})` : 'unbekannt'}</dd>
+        {u.latestSha && (
+          <>
+            <dt>Neueste Version</dt>
+            <dd className="text-paper">
+              {shortSha(u.latestSha)}
+              {u.latestDate && ` vom ${formatDate(u.latestDate)}`}
+            </dd>
+          </>
+        )}
+        <dt>Letzte Prüfung</dt>
+        <dd className="text-paper">{u.lastCheckAt ? formatDate(u.lastCheckAt) : 'noch keine (alle 15 Minuten)'}</dd>
+        <dt>Ergebnis</dt>
+        <dd className={tone}>{result}</dd>
       </dl>
     </div>
   );
@@ -176,6 +257,8 @@ function TechInfo() {
         ))}
       </dl>
       {s.plex.configured && <PlexInfo plex={s.plex} />}
+      <OmdbInfo omdb={s.omdb} />
+      <UpdateInfo update={s.update} />
     </details>
   );
 }
